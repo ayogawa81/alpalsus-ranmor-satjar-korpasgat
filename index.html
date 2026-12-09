@@ -1,0 +1,2235 @@
+a<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Kesiapan IPP">
+    <title>Kesiapan IPP & PHH Set - Korpasgat</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- SheetJS (XLSX) untuk Ekspor Excel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <!-- Ikon PWA & Manifest Dinamis -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M32 10L14 18v14c0 11.8 7.7 22.8 18 26 10.3-3.2 18-14.2 18-26V18L32 10z' fill='%23365314' stroke='%23f59e0b' stroke-width='3'/%3E%3Cpath d='M25 32l5 5 10-11' fill='none' stroke='%23fbbf24' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230f172a'/%3E%3Cpath d='M90 28L38 50v40c0 33.5 22.2 64.8 52 74 29.8-9.2 52-40.5 52-74V50L90 28z' fill='%23365314' stroke='%23f59e0b' stroke-width='8'/%3E%3Cpath d='M70 92l14 14 28-31' fill='none' stroke='%23fbbf24' stroke-width='11' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        tactical: {
+                            950: '#090d16',
+                            900: '#0f172a',
+                            800: '#1e293b',
+                            700: '#334155',
+                            olive: '#365314',
+                            gold: '#f59e0b'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html, body {
+            background-color: #090d16;
+            color: #f8fafc;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: contain;
+        }
+        .safe-top {
+            padding-top: max(0.75rem, env(safe-area-inset-top));
+        }
+        .safe-bottom {
+            padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+        }
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 9999px;
+        }
+        #print-area {
+            display: none;
+        }
+        .neon-title {
+            color: #fef08a;
+            text-shadow:
+                0 0 6px rgba(251, 191, 36, 0.9),
+                0 0 14px rgba(245, 158, 11, 0.75),
+                0 0 24px rgba(234, 88, 12, 0.55);
+        }
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+            }
+            #app-shell, #toast-container, #unit-modal, #script-modal, #confirm-modal, #pin-modal, #floating-scroll-controls {
+                display: none !important;
+            }
+            #print-area {
+                display: block !important;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-amber-500 selection:text-slate-950">
+
+    <!-- Container Toast Notifikasi -->
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[70] flex flex-col gap-2 w-[90%] max-w-sm pointer-events-none"></div>
+
+    <!-- Container Utama Full-Screen HP Android -->
+    <div id="app-shell" class="w-full md:mx-auto md:max-w-xl min-h-[100dvh] bg-slate-900 shadow-2xl relative flex flex-col md:border-x md:border-slate-800">
+        
+        <!-- Top App Bar (Header Taktis Full-Width) -->
+        <header class="sticky top-0 z-30 bg-slate-950/95 backdrop-blur-md border-b border-slate-800 px-4 safe-top pb-3 shadow-lg">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <!-- Logo Korpasgat Merah Tanpa Background Kotak -->
+                    <div class="w-10 h-11 flex items-center justify-center shrink-0">
+                        <svg viewBox="0 0 200 220" class="w-full h-full drop-shadow-md" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Perisai Segitiga Lengkung Merah -->
+                            <path d="M 18 36 Q 100 4 182 36 L 100 212 Z" fill="#e11d24" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/>
+                            <!-- Garis Lengkung Pemisah Tab Atas -->
+                            <path d="M 33 67 Q 100 42 167 67" fill="none" stroke="#0f172a" stroke-width="3.5"/>
+                            <!-- Tulisan KORPASGAT Melengkung -->
+                            <defs>
+                                <path id="korpasgat-arc" d="M 34 52 Q 100 27 166 52"/>
+                            </defs>
+                            <text fill="#ffffff" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="18.5" letter-spacing="1.8">
+                                <textPath href="#korpasgat-arc" startOffset="50%" text-anchor="middle">KORPASGAT</textPath>
+                            </text>
+                            <!-- Halilintar Putih -->
+                            <polygon points="62,86 105,112 96,118 142,146 95,126 104,120" fill="#f8fafc" stroke="#1e293b" stroke-width="1.5"/>
+                            <!-- Pisau Komando Putih -->
+                            <g transform="rotate(42 100 122)">
+                                <rect x="97" y="76" width="6" height="44" rx="2" fill="#f8fafc" stroke="#1e293b" stroke-width="1.5"/>
+                                <polygon points="97,76 100,64 103,76" fill="#f8fafc" stroke="#1e293b" stroke-width="1.5"/>
+                                <rect x="91" y="120" width="18" height="4" rx="1.5" fill="#f8fafc" stroke="#1e293b" stroke-width="1.5"/>
+                                <rect x="96.5" y="124" width="7" height="26" rx="2" fill="#f8fafc" stroke="#1e293b" stroke-width="1.5"/>
+                            </g>
+                            <!-- Trisula Putih Tegak di Tengah -->
+                            <rect x="97.5" y="68" width="5" height="114" fill="#f8fafc" stroke="#1e293b" stroke-width="1.3"/>
+                            <!-- Mata Trisula Kiri, Tengah, Kanan -->
+                            <path d="M 85 88 L 85 68 L 81 71 L 86 58 L 91 71 L 87 68 L 87 86 Q 87 91 97.5 91" fill="#f8fafc" stroke="#1e293b" stroke-width="1.3"/>
+                            <polygon points="96,68 100,52 104,68" fill="#f8fafc" stroke="#1e293b" stroke-width="1.3"/>
+                            <path d="M 115 88 L 115 68 L 119 71 L 114 58 L 109 71 L 113 68 L 113 86 Q 113 91 102.5 91" fill="#f8fafc" stroke="#1e293b" stroke-width="1.3"/>
+                            <!-- Ekor Tombak Bawah -->
+                            <polygon points="94,174 100,194 106,174 100,179" fill="#f8fafc" stroke="#1e293b" stroke-width="1.3"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="text-[10px] font-black tracking-widest uppercase text-rose-500 leading-none">KORPASGAT</div>
+                        <h1 class="neon-title font-extrabold text-[11px] sm:text-xs tracking-wide uppercase mt-0.5 leading-tight">KESIAPAN SATUAN JAJARAN KORPASGAT</h1>
+                        <div class="flex items-center gap-1.5 mt-0.5">
+                            <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>
+                            <span id="sync-status-label" class="text-[10px] font-semibold text-slate-400">Database Lokal + Sheet ID</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button id="pwa-install-btn" onclick="triggerPWAInstall()" title="Instal Aplikasi ke Layar Utama" class="px-2.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 transition text-slate-950 font-extrabold text-[11px] flex items-center gap-1 shadow-md shrink-0">
+                        <i class="ph-bold ph-download-simple text-sm"></i>
+                        <span>Instal App</span>
+                    </button>
+                    <button onclick="syncFromGoogleSheet(true)" title="Tarik Data Live dari Google Sheet" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 active:scale-95 transition text-amber-400 shrink-0">
+                        <i id="header-sync-icon" class="ph-bold ph-arrows-clockwise text-lg"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Konten Utama -->
+        <main class="flex-1 px-4 pt-4 pb-28 space-y-5">
+
+            <!-- ================= TAB 1: BERANDA (DASHBOARD) ================= -->
+            <section id="view-dashboard" class="space-y-5">
+                
+                <!-- Hero Card Rekapitulasi Total -->
+                <div class="bg-gradient-to-br from-slate-800 via-slate-900 to-slate-950 border border-amber-500/30 rounded-3xl p-4 shadow-xl relative overflow-hidden">
+                    <div class="flex items-center justify-between mb-3">
+                        <div>
+                            <span class="text-[10px] font-bold uppercase tracking-widest text-amber-400">REKAPITULASI KEKUATAN TOTAL</span>
+                            <h2 class="text-base font-extrabold text-white">STATUS KESIAPAN ALPAL</h2>
+                        </div>
+                        <span id="today-badge" class="text-[10px] font-mono font-bold bg-slate-950/80 border border-slate-700 px-2.5 py-1 rounded-full text-amber-300">
+                            07 DES 2026
+                        </span>
+                    </div>
+
+                    <!-- 3 KPI Utama -->
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3 text-center">
+                            <div class="text-[10px] font-semibold text-slate-400 uppercase">IPP SET HITAM</div>
+                            <div id="kpi-ipp" class="font-mono text-xl sm:text-2xl font-extrabold text-amber-400 mt-1">4.325</div>
+                            <div class="text-[10px] text-slate-500 font-medium mt-0.5">SET</div>
+                        </div>
+                        <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3 text-center">
+                            <div class="text-[10px] font-semibold text-slate-400 uppercase">PHH SET</div>
+                            <div id="kpi-phh" class="font-mono text-xl sm:text-2xl font-extrabold text-emerald-400 mt-1">2.717</div>
+                            <div class="text-[10px] text-slate-500 font-medium mt-0.5">SET</div>
+                        </div>
+                        <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3 text-center">
+                            <div class="text-[10px] font-semibold text-slate-400 uppercase">TRUK ANGKUT</div>
+                            <div id="kpi-truk" class="font-mono text-xl sm:text-2xl font-extrabold text-sky-400 mt-1">137</div>
+                            <div class="text-[10px] text-slate-500 font-medium mt-0.5">UNIT</div>
+                        </div>
+                    </div>
+
+                    <!-- Progress Update Satuan -->
+                    <div class="mt-3.5 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
+                        <span class="text-slate-400">Total Satuan Terdata: <strong id="kpi-total-units" class="text-white">44 Satuan</strong></span>
+                        <span id="kpi-updated-count" class="font-mono font-bold text-emerald-400 bg-emerald-950/60 border border-emerald-800/50 px-2 py-0.5 rounded-lg">15 / 44 Update Tgl</span>
+                    </div>
+                </div>
+
+                <!-- Ringkasan Kekuatan Per Wilayah -->
+                <div class="bg-slate-950/80 border border-slate-800 rounded-3xl p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+                            <i class="ph-bold ph-map-trifold text-amber-400 text-base"></i>
+                            KEKUATAN PER WILAYAH
+                        </h3>
+                        <button onclick="switchTab('rekap')" class="text-[11px] font-semibold text-amber-400 hover:underline flex items-center gap-1">
+                            Tabel Lengkap <i class="ph-bold ph-lock text-[10px]"></i>
+                        </button>
+                    </div>
+                    <div id="region-summary-cards" class="space-y-2.5"></div>
+                </div>
+
+                <!-- Standar Kelengkapan Item Per Set -->
+                <div class="bg-slate-950/80 border border-slate-800 rounded-3xl p-4 space-y-3">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+                        <i class="ph-bold ph-list-checks text-amber-400 text-base"></i>
+                        STANDAR KELENGKAPAN ITEM PER SET
+                    </h3>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3">
+                            <div class="text-[11px] font-extrabold text-amber-400 mb-2 border-b border-slate-800 pb-1.5">ITEM IPP SET (5 Item)</div>
+                            <ul class="space-y-1.5 text-xs text-slate-300">
+                                <li class="flex items-center gap-2"><i class="ph-fill ph-check-circle text-emerald-400 text-xs"></i> Helm Taktis</li>
+                                <li class="flex items-center gap-2"><i class="ph-fill ph-check-circle text-emerald-400 text-xs"></i> Rompi Pelindung</li>
+                                <li class="flex items-center gap-2"><i class="ph-fill ph-check-circle text-emerald-400 text-xs"></i> Glove (Sarung Tangan)</li>
+                                <li class="flex items-center gap-2"><i class="ph-fill ph-check-circle text-emerald-400 text-xs"></i> Elbow Pad</li>
+                                <li class="flex items-center gap-2"><i class="ph-fill ph-check-circle text-emerald-400 text-xs"></i> Knee Pad</li>
+                            </ul>
+                        </div>
+                        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3">
+                            <div class="text-[11px] font-extrabold text-emerald-400 mb-2 border-b border-slate-800 pb-1.5">ITEM PHH SET (4 Item)</div>
+                            <ul class="space-y-1.5 text-xs text-slate-300">
+                                <li class="flex items-center gap-2"><i class="ph-fill ph-check-circle text-emerald-400 text-xs"></i> Helm PHH</li>
+                                <li class="flex items-center gap-2"><i class="ph-fill ph-check-circle text-emerald-400 text-xs"></i> Rompi PHH</li>
+                                <li class="flex items-center gap-2"><i class="ph-fill ph-check-circle text-emerald-400 text-xs"></i> Tameng Dalmas</li>
+                                <li class="flex items-center gap-2"><i class="ph-fill ph-check-circle text-emerald-400 text-xs"></i> Tongkat T / PHH</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Satuan yang Sudah Update (Sesuai Urutan Spreadsheet Tanpa Nomor Urut) -->
+                <div class="bg-slate-950/80 border border-slate-800 rounded-3xl p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                            <i class="ph-bold ph-check-circle text-base"></i>
+                            SATUAN YANG SUDAH UPDATE
+                        </h3>
+                        <span id="notes-count-badge" class="text-[10px] font-mono bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full">15 Satuan</span>
+                    </div>
+                    <div id="notes-list-container" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div>
+                </div>
+
+                <!-- Satuan Belum Update Tanggal -->
+                <div class="bg-slate-950/80 border border-slate-800 rounded-3xl p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-rose-400 flex items-center gap-1.5">
+                            <i class="ph-bold ph-clock-countdown text-base"></i>
+                            BELUM UPDATE TANGGAL HARI INI
+                        </h3>
+                        <span id="pending-count-badge" class="text-[10px] font-mono bg-rose-500/10 text-rose-300 border border-rose-500/30 px-2 py-0.5 rounded-full">29 Satuan</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400">Ketuk nama satuan di bawah untuk langsung memperbarui laporan kekuatan hari ini:</p>
+                    <div id="pending-units-chips" class="flex flex-wrap gap-1.5 max-h-44 overflow-y-auto pr-1"></div>
+                </div>
+
+            </section>
+
+            <!-- ================= TAB 2: DAFTAR SATUAN ================= -->
+            <section id="view-units" class="hidden space-y-4">
+                <div class="space-y-2.5">
+                    <div class="relative">
+                        <i class="ph-bold ph-magnifying-glass text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-base"></i>
+                        <input type="text" id="search-unit-input" oninput="renderUnitsList()" placeholder="Cari satuan (misal: 461, GUPUS, BRIG 2.1, DENMA)..." class="w-full pl-10 pr-4 py-3 bg-slate-950 border border-slate-800 focus:border-amber-500 rounded-2xl text-sm text-white placeholder-slate-500 outline-none transition">
+                    </div>
+
+                    <div class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+                        <button onclick="setRegionFilter('ALL')" id="filter-btn-ALL" class="region-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 shrink-0 transition">Semua (44)</button>
+                        <button onclick="setRegionFilter('JABODETABEK + BANDUNG')" id="filter-btn-JABODETABEK + BANDUNG" class="region-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 shrink-0 transition">Jabodetabek & Bdg</button>
+                        <button onclick="setRegionFilter('JATENG + JATIM')" id="filter-btn-JATENG + JATIM" class="region-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 shrink-0 transition">Jateng & Jatim</button>
+                        <button onclick="setRegionFilter('LUAR JAWA')" id="filter-btn-LUAR JAWA" class="region-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 shrink-0 transition">Luar Jawa</button>
+                    </div>
+                </div>
+
+                <div id="units-list-container" class="space-y-2.5"></div>
+            </section>
+
+            <!-- ================= TAB 3: FORM UPDATE LAPORAN ================= -->
+            <section id="view-update" class="hidden space-y-4">
+                <div class="bg-slate-950/90 border border-slate-800 rounded-3xl p-4 space-y-4 shadow-xl">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <div>
+                            <h2 class="text-base font-extrabold text-white">Update Laporan Satuan</h2>
+                            <p class="text-[11px] text-slate-400">Input kekuatan kondisi Siap (S) & Disposisi BKO</p>
+                        </div>
+                    </div>
+
+                    <form id="update-report-form" onsubmit="handleSaveReport(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 mb-1.5">Pilih Satuan</label>
+                            <select id="form-unit-select" onchange="loadUnitIntoForm(this.value)" required class="w-full px-3.5 py-3 bg-slate-900 border border-slate-700 focus:border-amber-500 rounded-2xl text-sm font-bold text-white outline-none">
+                            </select>
+                            <div id="form-unit-region-badge" class="mt-1.5 text-[11px] font-semibold text-amber-400"></div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 mb-1.5">Tanggal Update (Otomatis Hari Ini)</label>
+                            <div class="relative">
+                                <input type="text" id="form-date-display" readonly class="w-full px-3.5 py-3 bg-slate-900/70 border border-slate-800 rounded-2xl text-sm font-mono font-bold text-emerald-400 outline-none cursor-not-allowed">
+                                <input type="hidden" id="form-date" required>
+                                <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-[10px] font-bold uppercase tracking-wider text-slate-500 bg-slate-950 px-2 py-0.5 rounded-md border border-slate-800">Terkunci Hari Ini</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-2.5">
+                                <label class="block text-[10px] font-extrabold text-amber-400 uppercase mb-1">IPP SET HITAM</label>
+                                <input type="number" id="form-ipp" min="0" placeholder="0" required class="w-full bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-xl px-2.5 py-2 font-mono text-base font-bold text-white outline-none text-center">
+                                <span class="block text-[9px] text-slate-500 text-center mt-1">Isi 0 jika NIHIL</span>
+                            </div>
+                            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-2.5">
+                                <label class="block text-[10px] font-extrabold text-emerald-400 uppercase mb-1">PHH SET</label>
+                                <input type="number" id="form-phh" min="0" placeholder="0" required class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-500 rounded-xl px-2.5 py-2 font-mono text-base font-bold text-white outline-none text-center">
+                                <span class="block text-[9px] text-slate-500 text-center mt-1">Isi 0 jika NIHIL</span>
+                            </div>
+                            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-2.5">
+                                <label class="block text-[10px] font-extrabold text-sky-400 uppercase mb-1">TRUK ANGKUT</label>
+                                <input type="number" id="form-truk" min="0" placeholder="0" required class="w-full bg-slate-950 border border-slate-700 focus:border-sky-500 rounded-xl px-2.5 py-2 font-mono text-base font-bold text-white outline-none text-center">
+                                <span class="block text-[9px] text-slate-500 text-center mt-1">Isi 0 jika NIHIL</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label class="text-xs font-bold text-slate-300">Keterangan / Disposisi BKO</label>
+                            </div>
+                            <textarea id="form-notes" rows="3" placeholder="Contoh: Posisi pasukan, kondisi perlengkapan, dll..." class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 focus:border-amber-500 rounded-2xl text-sm text-white placeholder-slate-500 outline-none"></textarea>
+                        </div>
+
+                        <div class="space-y-2.5">
+                            <button type="submit" class="w-full py-3.5 bg-amber-500 hover:bg-amber-400 active:scale-[0.99] text-slate-950 font-extrabold text-sm rounded-2xl shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-2">
+                                <i class="ph-bold ph-floppy-disk text-lg"></i>
+                                SIMPAN & SINKRONKAN LAPORAN
+                            </button>
+                            <button type="button" onclick="sendSingleUnitWhatsAppFromForm()" class="w-full py-3 bg-green-600 hover:bg-green-500 active:scale-[0.99] text-white font-extrabold text-xs uppercase tracking-wider rounded-2xl shadow-lg shadow-green-600/20 transition flex items-center justify-center gap-2">
+                                <i class="ph-bold ph-whatsapp-logo text-lg"></i>
+                                KIRIM WA LAPORAN SATUAN INI
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- ================= TAB 4: REKAPITULASI & GOOGLE SHEET (TERKUNCI SANDI ADMIN) ================= -->
+            <section id="view-rekap" class="hidden space-y-4">
+                
+                <!-- Gerbang Sandi Khusus Tab Rekap & Sheet -->
+                <div id="rekap-lock-gate" class="bg-slate-950/95 border border-amber-500/40 rounded-3xl p-6 shadow-2xl space-y-4">
+                    <div class="text-center space-y-2">
+                        <div class="w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center mx-auto">
+                            <i class="ph-bold ph-lock-key text-2xl text-amber-400"></i>
+                        </div>
+                        <span class="inline-block text-[10px] font-extrabold uppercase tracking-widest text-amber-400 bg-amber-500/10 border border-amber-500/30 px-2.5 py-0.5 rounded-full">
+                            Area Terkunci • Khusus Admin
+                        </span>
+                        <h2 class="text-base font-extrabold text-white">Rekapitulasi & Google Sheet</h2>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Masukkan <strong>Sandi Admin</strong> untuk membuka tabel rekap lengkap, sinkronisasi Google Sheet, dan ekspor laporan.
+                        </p>
+                    </div>
+
+                    <form onsubmit="handleRekapGateLogin(event)" class="space-y-3">
+                        <div class="relative">
+                            <i class="ph-bold ph-key text-amber-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-lg"></i>
+                            <input type="password" id="rekap-pin-input" placeholder="Masukkan Sandi Admin..." required autocomplete="off"
+                                class="w-full pl-11 pr-11 py-3 bg-slate-900 border border-slate-700 focus:border-amber-500 rounded-xl text-sm font-mono font-bold text-white outline-none transition">
+                            <button type="button" onclick="toggleRekapPinVisibility()" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white">
+                                <i id="rekap-eye-icon" class="ph-bold ph-eye text-lg"></i>
+                            </button>
+                        </div>
+
+                        <div id="rekap-error-msg" class="hidden bg-rose-500/15 border border-rose-500/40 text-rose-300 text-[11px] font-semibold px-3 py-2 rounded-xl text-center">
+                            Sandi Admin salah! Akses ke Rekap & Sheet ditolak.
+                        </div>
+
+                        <button type="submit" id="rekap-submit-btn" class="w-full py-3.5 bg-amber-500 hover:bg-amber-400 active:scale-[0.99] text-slate-950 font-extrabold text-xs uppercase tracking-wider rounded-xl shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-2">
+                            <i class="ph-bold ph-lock-open text-base"></i>
+                            <span>Buka Tab Rekap & Sheet</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Konten Rekap & Sheet (Terkunci Hingga Sandi Benar) -->
+                <div id="rekap-protected-content" class="hidden space-y-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-base font-extrabold text-white">Rekapitulasi & Google Sheet</h2>
+                            <p class="text-[11px] text-slate-400">Sinkronisasi spreadsheet, WA, ekspor Excel & cetak PDF</p>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="openAddUnitModal()" class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-400 font-bold text-[11px] flex items-center gap-1 transition">
+                                <i class="ph-bold ph-plus"></i> Satuan Baru
+                            </button>
+                            <button onclick="openChangePinModal()" class="px-2.5 py-1.5 rounded-xl bg-sky-950/90 hover:bg-sky-900 border border-sky-700/60 text-sky-300 font-bold text-[11px] flex items-center gap-1 transition">
+                                <i class="ph-bold ph-key"></i> Ganti Sandi
+                            </button>
+                            <button onclick="lockRekapTab()" class="px-2.5 py-1.5 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-700/60 text-rose-300 font-bold text-[11px] flex items-center gap-1 transition">
+                                <i class="ph-bold ph-lock"></i> Kunci
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Panel Koneksi Google Spreadsheet (Tanpa Kunci Kedua) -->
+                    <div class="bg-slate-950/90 border border-slate-800 rounded-3xl p-4 space-y-3.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                                <i class="ph-bold ph-google-logo text-base"></i>
+                                KONEKSI GOOGLE SPREADSHEET
+                            </span>
+                            <span class="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-full">
+                                Siap Edit
+                            </span>
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-400 mb-1">GOOGLE SPREADSHEET ID</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="sheet-id-input" value="1sC35efII7r42aqw6hSxB8AXU7ufqbh0YwP1U5DHhn-E" class="flex-1 bg-slate-900 border border-slate-700 focus:border-amber-500 rounded-xl px-3 py-2 text-xs font-mono text-white outline-none transition">
+                                <button type="button" onclick="saveSheetId()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-xs font-bold text-amber-400 shrink-0">
+                                    Simpan ID
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <button onclick="syncFromGoogleSheet(true)" class="w-full py-2.5 px-3 bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-bold text-xs rounded-xl transition flex items-center justify-center gap-1.5 shadow-md">
+                                <i class="ph-bold ph-cloud-arrow-down text-base"></i>
+                                Tarik Data Live
+                            </button>
+                            <a id="rekap-sheet-link" href="https://docs.google.com/spreadsheets/d/1sC35efII7r42aqw6hSxB8AXU7ufqbh0YwP1U5DHhn-E/edit?usp=sharing" target="_blank" class="w-full py-2.5 px-3 bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-700/70 active:scale-[0.99] text-emerald-300 font-bold text-xs rounded-xl transition flex items-center justify-center gap-1.5 shadow-md">
+                                <i class="ph-bold ph-microsoft-excel-logo text-base"></i>
+                                Buka Spreadsheet Asli
+                            </a>
+                        </div>
+
+                        <div class="pt-3 border-t border-slate-800/80 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <label class="text-[11px] font-bold text-slate-400 flex items-center gap-1">
+                                    <i class="ph-bold ph-link text-emerald-400"></i>
+                                    URL WEB APP APPS SCRIPT (KIRIM 2-ARAH)
+                                </label>
+                                <button type="button" onclick="openScriptGuideModal()" class="text-[11px] font-bold text-amber-400 hover:underline">Kode Script</button>
+                            </div>
+                            <div class="flex gap-2">
+                                <input type="text" id="webhook-url-input" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 bg-slate-900 border border-slate-700 focus:border-amber-500 rounded-xl px-3 py-2 text-xs font-mono text-white outline-none transition">
+                                <button type="button" onclick="saveWebhookUrl()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-xs font-bold text-white shrink-0">
+                                    Simpan
+                                </button>
+                            </div>
+                            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                                <button type="button" onclick="openChangePinModal()" class="text-[11px] font-bold text-sky-400 hover:underline flex items-center gap-1">
+                                    <i class="ph-bold ph-key"></i> Ganti Sandi Online Rekap & Sheet
+                                </button>
+                                <button type="button" onclick="copyShareableConfigLink()" class="text-[11px] font-bold text-emerald-400 hover:underline flex items-center gap-1">
+                                    <i class="ph-bold ph-link"></i> Salin Link Aplikasi HP
+                                </button>
+                            </div>
+                            <button onclick="pushAllToGoogleSheet()" class="w-full py-2.5 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-bold text-xs rounded-xl transition flex items-center justify-center gap-2">
+                                <i class="ph-bold ph-cloud-arrow-up text-base"></i>
+                                Kirim Semua Data Lokal ke Google Sheet Sekarang
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Kirim WA & Ekspor -->
+                    <div class="grid grid-cols-3 gap-2">
+                        <button onclick="sendWhatsAppReport()" class="py-3 px-2.5 bg-green-600 hover:bg-green-500 active:scale-[0.98] rounded-2xl text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-lg shadow-green-600/20 transition">
+                            <i class="ph-bold ph-whatsapp-logo text-lg"></i>
+                            Kirim WA
+                        </button>
+                        <button onclick="exportToExcel()" class="py-3 px-2.5 bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-700/70 rounded-2xl text-emerald-300 font-bold text-xs flex items-center justify-center gap-1.5 transition">
+                            <i class="ph-bold ph-file-xls text-lg"></i>
+                            Excel
+                        </button>
+                        <button onclick="printReportPDF()" class="py-3 px-2.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-2xl text-white font-bold text-xs flex items-center justify-center gap-1.5 transition">
+                            <i class="ph-bold ph-printer text-lg text-amber-400"></i>
+                            PDF
+                        </button>
+                    </div>
+
+                    <!-- Tabel Rekapitulasi Lengkap -->
+                    <div class="bg-slate-950 border border-slate-800 rounded-3xl overflow-hidden">
+                        <div class="p-3.5 border-b border-slate-800 flex items-center justify-between">
+                            <span class="text-xs font-extrabold uppercase text-slate-300">TABEL REKAPITULASI LENGKAP</span>
+                            <span class="text-[10px] text-slate-500">Geser ke samping &rarr;</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="bg-slate-900 text-slate-400 border-b border-slate-800 text-[10px] uppercase">
+                                        <th class="py-2.5 px-2.5 font-bold">NO</th>
+                                        <th class="py-2.5 px-2.5 font-bold">SATUAN</th>
+                                        <th class="py-2.5 px-2.5 font-bold">TGL UPDATE</th>
+                                        <th class="py-2.5 px-2.5 font-bold text-right text-amber-400">IPP</th>
+                                        <th class="py-2.5 px-2.5 font-bold text-right text-emerald-400">PHH</th>
+                                        <th class="py-2.5 px-2.5 font-bold text-right text-sky-400">TRUK</th>
+                                        <th class="py-2.5 px-3 font-bold min-w-[180px]">KETERANGAN</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rekap-table-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Tombol Kursor Gulir Layar Melayang (Naik & Turun untuk HP) -->
+        <div id="floating-scroll-controls" class="fixed right-3 bottom-24 z-40 flex flex-col gap-2">
+            <button type="button" onclick="scrollScreenBy(-1)" ondblclick="scrollScreenEdge('top')" title="Naikkan Layar (Ketuk 2x ke Paling Atas)" class="w-10 h-10 rounded-full bg-slate-950/90 hover:bg-slate-800 active:scale-90 border border-amber-500/40 text-amber-400 shadow-lg backdrop-blur-md flex items-center justify-center transition">
+                <i class="ph-bold ph-caret-up text-lg"></i>
+            </button>
+            <button type="button" onclick="scrollScreenBy(1)" ondblclick="scrollScreenEdge('bottom')" title="Turunkan Layar (Ketuk 2x ke Paling Bawah)" class="w-10 h-10 rounded-full bg-slate-950/90 hover:bg-slate-800 active:scale-90 border border-amber-500/40 text-amber-400 shadow-lg backdrop-blur-md flex items-center justify-center transition">
+                <i class="ph-bold ph-caret-down text-lg"></i>
+            </button>
+        </div>
+
+        <!-- Bottom Navigation Bar -->
+        <nav class="fixed bottom-0 left-0 right-0 md:left-1/2 md:-translate-x-1/2 w-full md:max-w-xl z-30 bg-slate-950/95 backdrop-blur-lg border-t border-slate-800 px-2 pt-2 safe-bottom shadow-2xl">
+            <div class="grid grid-cols-4 gap-1">
+                <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-amber-400 transition">
+                    <div class="nav-pill px-4 py-1 rounded-full bg-amber-500/15 mb-0.5 transition">
+                        <i class="ph-fill ph-shield-check text-xl"></i>
+                    </div>
+                    <span class="text-[10px] font-bold">Beranda</span>
+                </button>
+                <button onclick="switchTab('units')" id="nav-units" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 hover:text-slate-200 transition">
+                    <div class="nav-pill px-4 py-1 rounded-full mb-0.5 transition">
+                        <i class="ph-bold ph-list-bullets text-xl"></i>
+                    </div>
+                    <span class="text-[10px] font-semibold">Satuan</span>
+                </button>
+                <button onclick="switchTab('update')" id="nav-update" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 hover:text-slate-200 transition">
+                    <div class="nav-pill px-4 py-1 rounded-full mb-0.5 transition">
+                        <i class="ph-bold ph-plus-circle text-xl"></i>
+                    </div>
+                    <span class="text-[10px] font-semibold">Update</span>
+                </button>
+                <button onclick="switchTab('rekap')" id="nav-rekap" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 hover:text-slate-200 transition">
+                    <div class="nav-pill px-4 py-1 rounded-full mb-0.5 transition relative">
+                        <i class="ph-bold ph-table text-xl"></i>
+                        <i id="nav-rekap-lock-badge" class="ph-fill ph-lock text-[10px] text-amber-400 absolute -top-0.5 right-2"></i>
+                    </div>
+                    <span class="text-[10px] font-semibold">Rekap & Sheet</span>
+                </button>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Modal Tambah Satuan Baru -->
+    <div id="unit-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-md p-5 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="text-sm font-extrabold uppercase text-white">Tambah Satuan Baru</h3>
+                <button onclick="closeAddUnitModal()" class="p-1.5 rounded-xl bg-slate-800 text-slate-400 hover:text-white">
+                    <i class="ph-bold ph-x text-base"></i>
+                </button>
+            </div>
+            <form onsubmit="handleAddNewUnit(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">Wilayah / Kotama</label>
+                    <select id="new-unit-region" required class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white outline-none">
+                        <option value="JABODETABEK + BANDUNG">JABODETABEK + BANDUNG</option>
+                        <option value="JATENG + JATIM">JATENG + JATIM</option>
+                        <option value="LUAR JAWA">LUAR JAWA</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">Nama Satuan</label>
+                    <input type="text" id="new-unit-name" required placeholder="Contoh: DENHANUD 473" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white uppercase outline-none">
+                </div>
+                <button type="submit" class="w-full py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs uppercase rounded-xl">
+                    Tambahkan ke Daftar Satuan
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Panduan Google Apps Script -->
+    <div id="script-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-lg p-5 space-y-4 shadow-2xl max-h-[85dvh] flex flex-col">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="text-sm font-extrabold uppercase text-amber-400">Kode Google Apps Script (2-Arah + Sandi Admin)</h3>
+                <button onclick="closeScriptGuideModal()" class="p-1.5 rounded-xl bg-slate-800 text-slate-400 hover:text-white">
+                    <i class="ph-bold ph-x text-base"></i>
+                </button>
+            </div>
+            <div class="overflow-y-auto space-y-3 text-xs text-slate-300 pr-1">
+                <p>1. Buka Google Spreadsheet Anda &rarr; klik menu <strong>Ekstensi &gt; Apps Script</strong>.</p>
+                <p>2. Hapus kode lama, tempel kode lengkap di bawah ini (mendukung sinkronisasi otomatis + sandi Admin online), lalu klik <strong>Terapkan &gt; Kelola deployment &gt; Edit &gt; Versi baru</strong>:</p>
+                <pre id="apps-script-code" class="bg-slate-950 border border-slate-800 rounded-xl p-3 font-mono text-[11px] text-emerald-300 overflow-x-auto select-all">function getAdminPin() {
+  var props = PropertiesService.getScriptProperties();
+  return props.getProperty("ADMIN_PIN") || "123456";
+}
+
+function doGet(e) {
+  var action = (e && e.parameter && e.parameter.action) ? String(e.parameter.action) : "";
+  if (action === "getPin") {
+    return ContentService.createTextOutput(JSON.stringify({
+      status: "OK",
+      pin: getAdminPin()
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
+  if (action === "verify") {
+    var pin = (e.parameter.pin) ? String(e.parameter.pin).trim() : "";
+    var isValid = (pin === getAdminPin());
+    return ContentService.createTextOutput(JSON.stringify({
+      status: isValid ? "AUTHORIZED" : "DENIED"
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+  var rows = sheet.getDataRange().getDisplayValues();
+  return ContentService.createTextOutput(JSON.stringify({status: "OK", rows: rows})).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var data = JSON.parse(e.postData.contents);
+  if (data.action === "setPin") {
+    if (String(data.oldPin) !== getAdminPin()) {
+      return ContentService.createTextOutput(JSON.stringify({status: "DENIED"})).setMimeType(ContentService.MimeType.JSON);
+    }
+    PropertiesService.getScriptProperties().setProperty("ADMIN_PIN", String(data.newPin).trim());
+    return ContentService.createTextOutput(JSON.stringify({status: "PIN_UPDATED"})).setMimeType(ContentService.MimeType.JSON);
+  }
+
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+  var rows = sheet.getDataRange().getValues();
+  for (var i = 0; i &lt; rows.length; i++) {
+    if (String(rows[i][1]).trim().toUpperCase() === String(data.satuan).trim().toUpperCase()) {
+      sheet.getRange(i + 1, 3).setValue(data.tanggal);
+      sheet.getRange(i + 1, 4).setValue(data.ipp);
+      sheet.getRange(i + 1, 5).setValue(data.phh);
+      sheet.getRange(i + 1, 6).setValue(data.truk);
+      sheet.getRange(i + 1, 7).setValue(data.keterangan);
+      return ContentService.createTextOutput(JSON.stringify({status: "UPDATED"})).setMimeType(ContentService.MimeType.JSON);
+    }
+  }
+  sheet.appendRow(["", data.satuan, data.tanggal, data.ipp, data.phh, data.truk, data.keterangan]);
+  return ContentService.createTextOutput(JSON.stringify({status: "APPENDED"})).setMimeType(ContentService.MimeType.JSON);
+}</pre>
+                <p>3. Jika sudah diperbarui, sandi baru yang Anda ubah di aplikasi akan tersimpan online dan berlaku di semua HP.</p>
+            </div>
+            <button onclick="copyAppsScriptCode()" class="w-full py-2.5 bg-amber-500 text-slate-950 font-extrabold text-xs rounded-xl">
+                Salin Kode Apps Script
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal Verifikasi & Ganti Sandi Admin Online -->
+    <div id="pin-modal" class="hidden fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-sm p-5 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 id="pin-modal-title" class="text-sm font-extrabold uppercase text-amber-400 flex items-center gap-1.5">
+                    <i class="ph-bold ph-key text-base"></i> Ganti Sandi Online Rekap & Sheet
+                </h3>
+                <button onclick="closePinModal()" class="p-1.5 rounded-xl bg-slate-800 text-slate-400 hover:text-white">
+                    <i class="ph-bold ph-x text-base"></i>
+                </button>
+            </div>
+
+            <!-- Form Ubah Sandi Online -->
+            <form id="change-pin-form" onsubmit="handleChangePin(event)" class="space-y-3">
+                <p class="text-[11px] text-slate-400">Sandi baru akan disimpan secara online ke Google Apps Script dan berlaku di semua HP/browser.</p>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-400 mb-1">Sandi Lama</label>
+                    <input type="password" id="old-pin-input" required placeholder="Sandi saat ini" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-xl text-sm font-mono text-white outline-none">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-400 mb-1">Sandi Baru (Minimal 4 Karakter)</label>
+                    <input type="password" id="new-pin-input" required minlength="4" placeholder="Masukkan sandi baru" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-xl text-sm font-mono text-white outline-none">
+                </div>
+                <button type="submit" id="save-new-pin-btn" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs uppercase rounded-xl shadow-lg transition">
+                    Simpan Sandi Baru Online
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Konfirmasi Kustom (Tanpa confirm() bawaan browser) -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-[65] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-sm p-5 space-y-4 shadow-2xl">
+            <h3 id="confirm-modal-title" class="text-sm font-extrabold uppercase text-amber-400">Konfirmasi</h3>
+            <p id="confirm-modal-text" class="text-xs text-slate-300 leading-relaxed"></p>
+            <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" onclick="closeConfirmModal()" class="py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs rounded-xl">Batal</button>
+                <button type="button" id="confirm-modal-ok-btn" class="py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs rounded-xl">Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Area Cetak PDF -->
+    <div id="print-area" class="p-6 text-black bg-white">
+        <div class="border-b-2 border-black pb-2 mb-4">
+            <div class="font-bold text-sm">TENTARA NASIONAL INDONESIA ANGKATAN UDARA</div>
+            <div class="font-bold text-sm">KORPS PASUKAN GERAK CEPAT</div>
+        </div>
+        <div class="text-center mb-4">
+            <div class="font-bold text-base">KESIAPAN IPP SET, PHH SET DAN TRUK ANGKUT PERSONEL</div>
+            <div id="print-subtitle" class="font-bold text-xs mt-0.5">DESEMBER 2026</div>
+        </div>
+        <table class="w-full border-collapse border border-black text-[10px]">
+            <thead>
+                <tr class="bg-gray-200">
+                    <th class="border border-black p-1 text-center">NO</th>
+                    <th class="border border-black p-1 text-left">SATUAN</th>
+                    <th class="border border-black p-1 text-center">TANGGAL UPDATE</th>
+                    <th class="border border-black p-1 text-right">IPP SET HITAM</th>
+                    <th class="border border-black p-1 text-right">PHH SET</th>
+                    <th class="border border-black p-1 text-right">TRUK ANGKUT</th>
+                    <th class="border border-black p-1 text-left">KETERANGAN</th>
+                </tr>
+            </thead>
+            <tbody id="print-table-body"></tbody>
+        </table>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. DATABASE AWAL LENGKAP (44 SATUAN SESUAI SPREADSHEET TERBARU)
+        // =========================================================================
+        const INITIAL_UNITS_DATA = [
+            // JABODETABEK + BANDUNG (16 Satuan)
+            { id: 'u1', no: 1, region: 'JABODETABEK + BANDUNG', name: 'MADIV PARAKO 1', date: '', ipp: 140, phh: 0, truk: 0, notes: 'Helm,Rompi tanpa kevlar' },
+            { id: 'u2', no: 2, region: 'JABODETABEK + BANDUNG', name: 'MADIV PARAKO 2', date: '', ipp: 0, phh: 0, truk: 0, notes: '' },
+            { id: 'u3', no: 3, region: 'JABODETABEK + BANDUNG', name: 'BRIG 1 HLM', date: '', ipp: 45, phh: 45, truk: 5, notes: 'PHH di carefour' },
+            { id: 'u4', no: 4, region: 'JABODETABEK + BANDUNG', name: 'BRIG 2.1 GORDA', date: '07 Dec 2026', ipp: 1, phh: 0, truk: 0, notes: '' },
+            { id: 'u5', no: 5, region: 'JABODETABEK + BANDUNG', name: '461 HLM', date: '', ipp: 69, phh: 507, truk: 4, notes: 'PHH( carefoure :457,yon:50) ,IPP SET (MONAS :20,YON:49)' },
+            { id: 'u6', no: 6, region: 'JABODETABEK + BANDUNG', name: 'KI C 461 SDM', date: '', ipp: 36, phh: 0, truk: 1, notes: '' },
+            { id: 'u7', no: 7, region: 'JABODETABEK + BANDUNG', name: '465 HLM', date: '', ipp: 90, phh: 468, truk: 4, notes: 'posisi di carrefour' },
+            { id: 'u8', no: 8, region: 'JABODETABEK + BANDUNG', name: 'KI C 465 ATS', date: '', ipp: 25, phh: 50, truk: 2, notes: 'PHH posisi di carrefour' },
+            { id: 'u9', no: 9, region: 'JABODETABEK + BANDUNG', name: '12 HLM', date: '', ipp: 70, phh: 170, truk: 3, notes: 'PHH posisi di Carefure' },
+            { id: 'u10', no: 10, region: 'JABODETABEK + BANDUNG', name: 'MATRA 1', date: '07 December 2026', ipp: 25, phh: 120, truk: 3, notes: 'PHH Posisi di Carefour' },
+            { id: 'u11', no: 11, region: 'JABODETABEK + BANDUNG', name: 'BRAVO 90"', date: '', ipp: 70, phh: 0, truk: 8, notes: '' },
+            { id: 'u12', no: 12, region: 'JABODETABEK + BANDUNG', name: '401 GORDA', date: '07 Dec 2026', ipp: 0, phh: 117, truk: 0, notes: 'PHH posisi di carrefour' },
+            { id: 'u13', no: 13, region: 'JABODETABEK + BANDUNG', name: '402 GORDA', date: '', ipp: 0, phh: 117, truk: 0, notes: 'PHH posisi di carrefour' },
+            { id: 'u14', no: 14, region: 'JABODETABEK + BANDUNG', name: '403 GORDA', date: '07 Dec 2026', ipp: 0, phh: 116, truk: 0, notes: 'PHH posisi di carrefour' },
+            { id: 'u15', no: 15, region: 'JABODETABEK + BANDUNG', name: 'DENMA', date: '07 Dec 2026', ipp: 290, phh: 500, truk: 5, notes: 'PHH 400 SET DI CARREFOUR' },
+            { id: 'u16', no: 16, region: 'JABODETABEK + BANDUNG', name: 'GUPUS', date: '07 Dec 2026', ipp: 2225, phh: 0, truk: 45, notes: 'IPPSET 25 set tdk lengkap, 10 dipinjam pos depan mako' },
+
+            // JATENG + JATIM (6 Satuan)
+            { id: 'u17', no: 1, region: 'JATENG + JATIM', name: 'BRIG 2 ABD', date: '07 Desember 2026', ipp: 0, phh: 0, truk: 1, notes: '' },
+            { id: 'u18', no: 2, region: 'JATENG + JATIM', name: '471 IWY', date: '', ipp: 25, phh: 50, truk: 3, notes: '50 phh di jakarta' },
+            { id: 'u19', no: 3, region: 'JATENG + JATIM', name: '472 ABD', date: '', ipp: 40, phh: 30, truk: 3, notes: 'IPP Set, PHH (Posisi di Carefur), Satgas Weda Bay & Papua PNG' },
+            { id: 'u20', no: 4, region: 'JATENG + JATIM', name: '21 ADI', date: '07 Desember 2026', ipp: 60, phh: 70, truk: 3, notes: 'IPP set (6 Morowali,30 Pam ibukota) , PHH 30 ibukota tas sudah sobek' },
+            { id: 'u21', no: 5, region: 'JATENG + JATIM', name: '22 IWY', date: '', ipp: 65, phh: 65, truk: 2, notes: '40 ipp set,40 phh posisi dicarefure, 1 truk duk lat hanud' },
+            { id: 'u22', no: 6, region: 'JATENG + JATIM', name: 'MATRA 2 ABD', date: '', ipp: 50, phh: 23, truk: 3, notes: 'IPP SET,PHH dan 1 Truk (Posisi Pam Ibu Kota)' },
+
+            // LUAR JAWA (22 Satuan)
+            { id: 'u23', no: 1, region: 'LUAR JAWA', name: '462 RSN', date: '', ipp: 110, phh: 40, truk: 4, notes: '' },
+            { id: 'u24', no: 2, region: 'LUAR JAWA', name: '463 SWO', date: '', ipp: 60, phh: 30, truk: 4, notes: '' },
+            { id: 'u25', no: 3, region: 'LUAR JAWA', name: 'KI B 463 LSE', date: '', ipp: 21, phh: 0, truk: 3, notes: '' },
+            { id: 'u26', no: 4, region: 'LUAR JAWA', name: 'KI C 463 SIM', date: '07-12-2026', ipp: 15, phh: 0, truk: 2, notes: '' },
+            { id: 'u27', no: 5, region: 'LUAR JAWA', name: '464 BNY', date: '', ipp: 17, phh: 0, truk: 1, notes: '' },
+            { id: 'u28', no: 6, region: 'LUAR JAWA', name: '473 PTK', date: '07-12-2026', ipp: 20, phh: 30, truk: 2, notes: '' },
+            { id: 'u29', no: 7, region: 'LUAR JAWA', name: '474 KOE', date: '07 Desember 2026', ipp: 27, phh: 0, truk: 3, notes: '' },
+            { id: 'u30', no: 8, region: 'LUAR JAWA', name: '475 RSN', date: '07 Desember 2026', ipp: 51, phh: 0, truk: 2, notes: '' },
+            { id: 'u31', no: 9, region: 'LUAR JAWA', name: '476 BIK', date: '07 Desember 2026', ipp: 100, phh: 0, truk: 2, notes: '' },
+            { id: 'u32', no: 10, region: 'LUAR JAWA', name: '477 KND', date: '07-12-2026', ipp: 41, phh: 0, truk: 1, notes: '' },
+            { id: 'u33', no: 11, region: 'LUAR JAWA', name: 'BRIG 3 SPR', date: '', ipp: 0, phh: 0, truk: 1, notes: 'PHH 50 SET, 11 Helm Rusak Ringan' },
+            { id: 'u34', no: 12, region: 'LUAR JAWA', name: '481 MNA', date: '', ipp: 25, phh: 19, truk: 2, notes: '20 Ipp, 14 Phh (Pam Ibu Kota)' },
+            { id: 'u35', no: 13, region: 'LUAR JAWA', name: '482 MNA', date: '', ipp: 100, phh: 40, truk: 2, notes: 'IPP 76 SET (40 IBU KOTA, 36 MNA) PHH 40 SET DI MNA' },
+            { id: 'u36', no: 14, region: 'LUAR JAWA', name: 'MATRA 3 MNA', date: '', ipp: 40, phh: 35, truk: 2, notes: '' },
+            { id: 'u37', no: 15, region: 'LUAR JAWA', name: 'MADIV ARHANUD HND', date: '', ipp: 200, phh: 0, truk: 0, notes: '' },
+            { id: 'u38', no: 16, region: 'LUAR JAWA', name: 'MEN 1 SWO', date: '', ipp: 10, phh: 0, truk: 1, notes: '' },
+            { id: 'u39', no: 17, region: 'LUAR JAWA', name: '11 RSN', date: '', ipp: 20, phh: 0, truk: 1, notes: '20 IPP Posisi di Monas' },
+            { id: 'u40', no: 18, region: 'LUAR JAWA', name: '14 RSA', date: '', ipp: 15, phh: 0, truk: 1, notes: '15 IPP Posisi di Monas' },
+            { id: 'u41', no: 19, region: 'LUAR JAWA', name: '15 SPO', date: '', ipp: 15, phh: 0, truk: 1, notes: '15 IPP Posisi di Monas' },
+            { id: 'u42', no: 20, region: 'LUAR JAWA', name: 'MEN 2 HND', date: '', ipp: 15, phh: 0, truk: 1, notes: '' },
+            { id: 'u43', no: 21, region: 'LUAR JAWA', name: '31 MNA', date: '', ipp: 57, phh: 75, truk: 3, notes: '' },
+            { id: 'u44', no: 22, region: 'LUAR JAWA', name: '32 ELI', date: '', ipp: 40, phh: 0, truk: 3, notes: '' }
+        ];
+
+        const STORAGE_KEY = 'korpasgat_ipp_phh_units_v7';
+        const CONFIG_KEY = 'korpasgat_ipp_phh_config_v7';
+        const SESSION_AUTH_KEY = 'korpasgat_rekap_unlocked_v1';
+        const IDB_NAME = 'KorpasgatIppDb';
+        const IDB_STORE = 'app_kv';
+        const DEFAULT_SHEET_ID = '1sC35efII7r42aqw6hSxB8AXU7ufqbh0YwP1U5DHhn-E';
+        const DEFAULT_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1sC35efII7r42aqw6hSxB8AXU7ufqbh0YwP1U5DHhn-E/edit?usp=sharing';
+        const PREVIOUS_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbxmaBR8_Llz0Fa7icy6uAZIAbEKyLlMqkvJz1UwU84-Afut735YuYFQ3LJ7ThbtG-Ba/exec';
+        const DEFAULT_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbxi0n581EROt0SO2jubD6en7iCzT_qBNzDAmFyeoofONWZGdTpJQ9VYvGClBr7zBrAv/exec';
+        const DEFAULT_ADMIN_PIN = '123456';
+
+        let unitsData = [];
+        let appConfig = {
+            sheetId: DEFAULT_SHEET_ID,
+            webhookUrl: DEFAULT_WEBHOOK_URL,
+            adminPin: DEFAULT_ADMIN_PIN
+        };
+        let currentRegionFilter = 'ALL';
+        let isRekapTabUnlocked = false;
+        let deferredInstallPrompt = null;
+
+        // =========================================================================
+        // 2. KONTROL GULIR LAYAR (KURSOR NAIK & TURUN HP)
+        // =========================================================================
+        function scrollScreenBy(direction) {
+            const step = Math.max(240, Math.round(window.innerHeight * 0.65));
+            window.scrollBy({ top: direction * step, behavior: 'smooth' });
+        }
+
+        function scrollScreenEdge(edge) {
+            if (edge === 'top') {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
+            }
+        }
+
+        // =========================================================================
+        // 3. PENYIMPANAN LOKAL & KONFIGURASI MULTI-LAPIS
+        // =========================================================================
+        function setCookie(name, value, days = 365) {
+            try {
+                const d = new Date();
+                d.setTime(d.getTime() + (days * 24 * 60 * 60 * 1000));
+                document.cookie = `${name}=${encodeURIComponent(value)};expires=${d.toUTCString()};path=/;SameSite=Lax`;
+            } catch (e) {}
+        }
+
+        function getCookie(name) {
+            try {
+                const prefix = name + '=';
+                const parts = document.cookie.split(';');
+                for (let c of parts) {
+                    c = c.trim();
+                    if (c.indexOf(prefix) === 0) return decodeURIComponent(c.substring(prefix.length));
+                }
+            } catch (e) {}
+            return null;
+        }
+
+        function openIdb() {
+            return new Promise((resolve) => {
+                try {
+                    if (!window.indexedDB) return resolve(null);
+                    const req = indexedDB.open(IDB_NAME, 1);
+                    req.onupgradeneeded = () => {
+                        const db = req.result;
+                        if (!db.objectStoreNames.contains(IDB_STORE)) {
+                            db.createObjectStore(IDB_STORE);
+                        }
+                    };
+                    req.onsuccess = () => resolve(req.result);
+                    req.onerror = () => resolve(null);
+                } catch (e) {
+                    resolve(null);
+                }
+            });
+        }
+
+        async function idbGet(key) {
+            const db = await openIdb();
+            if (!db) return null;
+            return new Promise((resolve) => {
+                try {
+                    const tx = db.transaction(IDB_STORE, 'readonly');
+                    const req = tx.objectStore(IDB_STORE).get(key);
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => resolve(null);
+                } catch (e) {
+                    resolve(null);
+                }
+            });
+        }
+
+        async function idbSet(key, val) {
+            const db = await openIdb();
+            if (!db) return;
+            try {
+                const tx = db.transaction(IDB_STORE, 'readwrite');
+                tx.objectStore(IDB_STORE).put(val, key);
+            } catch (e) {}
+        }
+
+        function encodeCfgToken(cfg) {
+            try {
+                const payload = JSON.stringify({
+                    s: cfg.sheetId || DEFAULT_SHEET_ID,
+                    w: cfg.webhookUrl || DEFAULT_WEBHOOK_URL,
+                    p: cfg.adminPin || DEFAULT_ADMIN_PIN
+                });
+                return btoa(unescape(encodeURIComponent(payload)));
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function decodeCfgToken(token) {
+            try {
+                if (!token) return null;
+                const jsonStr = decodeURIComponent(escape(atob(token)));
+                const obj = JSON.parse(jsonStr);
+                if (obj && typeof obj === 'object') {
+                    return {
+                        sheetId: obj.s || DEFAULT_SHEET_ID,
+                        webhookUrl: obj.w || DEFAULT_WEBHOOK_URL,
+                        adminPin: obj.p || DEFAULT_ADMIN_PIN
+                    };
+                }
+            } catch (e) {}
+            return null;
+        }
+
+        function readConfigFromUrlHash() {
+            try {
+                const hash = window.location.hash || '';
+                const m = hash.match(/cfg=([^&]+)/);
+                if (m && m[1]) return decodeCfgToken(decodeURIComponent(m[1]));
+            } catch (e) {}
+            return null;
+        }
+
+        function syncConfigToUrlHash() {
+            try {
+                const token = encodeCfgToken(appConfig);
+                if (token) {
+                    history.replaceState(null, '', '#cfg=' + encodeURIComponent(token));
+                }
+            } catch (e) {}
+        }
+
+        function updateSheetHeaderLink() {
+            const linkEl = document.getElementById('rekap-sheet-link');
+            if (linkEl) {
+                linkEl.href = (!appConfig.sheetId || appConfig.sheetId === DEFAULT_SHEET_ID)
+                    ? DEFAULT_SHEET_URL
+                    : `https://docs.google.com/spreadsheets/d/${appConfig.sheetId}/edit?usp=sharing`;
+            }
+        }
+
+        function saveLocalState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(unitsData));
+                localStorage.setItem(CONFIG_KEY, JSON.stringify(appConfig));
+            } catch (e) {}
+            setCookie(CONFIG_KEY, JSON.stringify(appConfig), 365);
+            idbSet(STORAGE_KEY, unitsData);
+            idbSet(CONFIG_KEY, appConfig);
+            syncConfigToUrlHash();
+            updateSheetHeaderLink();
+        }
+
+        async function loadLocalState() {
+            let loadedUnits = null;
+            try {
+                const rawUnits = localStorage.getItem(STORAGE_KEY);
+                if (rawUnits) loadedUnits = JSON.parse(rawUnits);
+            } catch (e) {}
+            if (!Array.isArray(loadedUnits) || loadedUnits.length === 0) {
+                const idbUnits = await idbGet(STORAGE_KEY);
+                if (Array.isArray(idbUnits) && idbUnits.length > 0) loadedUnits = idbUnits;
+            }
+            unitsData = (Array.isArray(loadedUnits) && loadedUnits.length > 0)
+                ? loadedUnits
+                : JSON.parse(JSON.stringify(INITIAL_UNITS_DATA));
+
+            let loadedCfg = readConfigFromUrlHash();
+            if (!loadedCfg) {
+                try {
+                    const rawCfg = localStorage.getItem(CONFIG_KEY);
+                    if (rawCfg) loadedCfg = JSON.parse(rawCfg);
+                } catch (e) {}
+            }
+            if (!loadedCfg) {
+                const idbCfg = await idbGet(CONFIG_KEY);
+                if (idbCfg && typeof idbCfg === 'object') loadedCfg = idbCfg;
+            }
+            if (!loadedCfg) {
+                const cookieCfg = getCookie(CONFIG_KEY);
+                if (cookieCfg) {
+                    try { loadedCfg = JSON.parse(cookieCfg); } catch (e) {}
+                }
+            }
+
+            appConfig = {
+                sheetId: (loadedCfg && loadedCfg.sheetId && loadedCfg.sheetId !== '1sC35eflI7r42aqw6hSxB8AXU7ufqbh0YwP1U5DHHn-E') ? loadedCfg.sheetId : DEFAULT_SHEET_ID,
+                webhookUrl: (loadedCfg && loadedCfg.webhookUrl && loadedCfg.webhookUrl !== PREVIOUS_WEBHOOK_URL) ? loadedCfg.webhookUrl : DEFAULT_WEBHOOK_URL,
+                adminPin: (loadedCfg && loadedCfg.adminPin) ? loadedCfg.adminPin : DEFAULT_ADMIN_PIN
+            };
+
+            saveLocalState();
+            const sheetInp = document.getElementById('sheet-id-input');
+            const webInp = document.getElementById('webhook-url-input');
+            if (sheetInp) sheetInp.value = appConfig.sheetId;
+            if (webInp) webInp.value = appConfig.webhookUrl;
+            updateSheetHeaderLink();
+        }
+
+        function toggleRekapPinVisibility() {
+            const inp = document.getElementById('rekap-pin-input');
+            const icon = document.getElementById('rekap-eye-icon');
+            if (!inp || !icon) return;
+            if (inp.type === 'password') {
+                inp.type = 'text';
+                icon.className = 'ph-bold ph-eye-slash text-lg';
+            } else {
+                inp.type = 'password';
+                icon.className = 'ph-bold ph-eye text-lg';
+            }
+        }
+
+        function updateRekapGateUI() {
+            const gateEl = document.getElementById('rekap-lock-gate');
+            const contentEl = document.getElementById('rekap-protected-content');
+            const navBadge = document.getElementById('nav-rekap-lock-badge');
+            if (!gateEl || !contentEl) return;
+
+            if (isRekapTabUnlocked) {
+                gateEl.classList.add('hidden');
+                contentEl.classList.remove('hidden');
+                if (navBadge) navBadge.classList.add('hidden');
+                renderRekapTable();
+            } else {
+                gateEl.classList.remove('hidden');
+                contentEl.classList.add('hidden');
+                if (navBadge) navBadge.classList.remove('hidden');
+            }
+        }
+
+        function lockRekapTab() {
+            isRekapTabUnlocked = false;
+            try {
+                sessionStorage.removeItem(SESSION_AUTH_KEY);
+            } catch (e) {}
+            const pinInp = document.getElementById('rekap-pin-input');
+            if (pinInp) pinInp.value = '';
+            const errEl = document.getElementById('rekap-error-msg');
+            if (errEl) errEl.classList.add('hidden');
+            updateRekapGateUI();
+            showToast('Tab Rekap & Sheet dikunci kembali.', 'info');
+        }
+
+        async function handleRekapGateLogin(e) {
+            e.preventDefault();
+            const enteredPin = (document.getElementById('rekap-pin-input').value || '').trim();
+            const errEl = document.getElementById('rekap-error-msg');
+            const btn = document.getElementById('rekap-submit-btn');
+            errEl.classList.add('hidden');
+
+            if (!enteredPin) return;
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="ph-bold ph-spinner animate-spin text-base"></i> <span>Memverifikasi Sandi Online...</span>';
+
+            let isVerifiedOnline = false;
+            let onlineChecked = false;
+
+            if (appConfig.webhookUrl && appConfig.webhookUrl.startsWith('https://script.google.com/')) {
+                try {
+                    const verifyUrl = `${appConfig.webhookUrl}${appConfig.webhookUrl.includes('?') ? '&' : '?'}action=verify&pin=${encodeURIComponent(enteredPin)}&t=${Date.now()}`;
+                    const res = await fetch(verifyUrl, { method: 'GET', redirect: 'follow', cache: 'no-store' });
+                    const json = await res.json();
+                    if (json && (json.status === 'AUTHORIZED' || json.status === 'DENIED')) {
+                        onlineChecked = true;
+                        isVerifiedOnline = (json.status === 'AUTHORIZED');
+                    }
+                } catch (err) {}
+            }
+
+            const isValid = onlineChecked ? isVerifiedOnline : (enteredPin === appConfig.adminPin);
+
+            btn.disabled = false;
+            btn.innerHTML = '<i class="ph-bold ph-lock-open text-base"></i> <span>Buka Tab Rekap & Sheet</span>';
+
+            if (isValid) {
+                if (onlineChecked && enteredPin !== appConfig.adminPin) {
+                    appConfig.adminPin = enteredPin;
+                    saveLocalState();
+                }
+                isRekapTabUnlocked = true;
+                try {
+                    sessionStorage.setItem(SESSION_AUTH_KEY, '1');
+                } catch (e) {}
+                updateRekapGateUI();
+                showToast('Sandi online terverifikasi. Tab Rekap & Sheet terbuka.', 'success');
+            } else {
+                errEl.classList.remove('hidden');
+                document.getElementById('rekap-pin-input').value = '';
+                document.getElementById('rekap-pin-input').focus();
+            }
+        }
+
+        function openChangePinModal() {
+            document.getElementById('old-pin-input').value = '';
+            document.getElementById('new-pin-input').value = '';
+            document.getElementById('pin-modal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('old-pin-input').focus(), 100);
+        }
+
+        function closePinModal() {
+            document.getElementById('pin-modal').classList.add('hidden');
+        }
+
+        async function handleChangePin(e) {
+            e.preventDefault();
+            const oldPin = document.getElementById('old-pin-input').value.trim();
+            const newPin = document.getElementById('new-pin-input').value.trim();
+            if (newPin.length < 4) {
+                showToast('Sandi baru minimal 4 karakter!', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('save-new-pin-btn');
+            btn.disabled = true;
+            btn.textContent = 'Menyimpan Sandi Online...';
+
+            let updatedOnline = false;
+            let serverDenied = false;
+            if (appConfig.webhookUrl && appConfig.webhookUrl.startsWith('https://script.google.com/')) {
+                try {
+                    const res = await fetch(appConfig.webhookUrl, {
+                        method: 'POST',
+                        redirect: 'follow',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({
+                            action: 'setPin',
+                            oldPin: oldPin,
+                            newPin: newPin
+                        })
+                    });
+                    const json = await res.json();
+                    if (json && json.status === 'PIN_UPDATED') {
+                        updatedOnline = true;
+                    } else if (json && json.status === 'DENIED') {
+                        serverDenied = true;
+                    }
+                } catch (err) {
+                    try {
+                        await fetch(appConfig.webhookUrl, {
+                            method: 'POST',
+                            mode: 'no-cors',
+                            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                            body: JSON.stringify({
+                                action: 'setPin',
+                                oldPin: oldPin,
+                                newPin: newPin
+                            })
+                        });
+                        updatedOnline = true;
+                    } catch (e2) {}
+                }
+            }
+
+            if (serverDenied || (!updatedOnline && oldPin !== appConfig.adminPin)) {
+                btn.disabled = false;
+                btn.textContent = 'Simpan Sandi Baru Online';
+                showToast('Sandi lama salah! Perubahan dibatalkan.', 'error');
+                return;
+            }
+
+            appConfig.adminPin = newPin;
+            saveLocalState();
+            btn.disabled = false;
+            btn.textContent = 'Simpan Sandi Baru Online';
+            closePinModal();
+            showToast(
+                updatedOnline
+                    ? 'Sandi online Rekap & Sheet berhasil diubah & tersimpan di server!'
+                    : 'Sandi diperbarui lokal. Pastikan kode Apps Script terbaru sudah diterapkan.',
+                'success'
+            );
+        }
+
+        async function syncOnlinePinFromServer() {
+            if (!appConfig.webhookUrl || !appConfig.webhookUrl.startsWith('https://script.google.com/')) return;
+            try {
+                const sep = appConfig.webhookUrl.includes('?') ? '&' : '?';
+                const res = await fetch(`${appConfig.webhookUrl}${sep}action=getPin&t=${Date.now()}`, {
+                    method: 'GET',
+                    redirect: 'follow',
+                    cache: 'no-store'
+                });
+                const json = await res.json();
+                if (json && json.status === 'OK' && json.pin) {
+                    appConfig.adminPin = String(json.pin).trim();
+                    saveLocalState();
+                }
+            } catch (e) {}
+        }
+
+        function copyShareableConfigLink() {
+            const baseUrl = window.location.href.split('#')[0].split('?')[0];
+            const token = encodeCfgToken(appConfig);
+            const shareUrl = `${baseUrl}#cfg=${encodeURIComponent(token)}`;
+            const temp = document.createElement('textarea');
+            temp.value = shareUrl;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('Link aplikasi dengan URL Web terakhir berhasil disalin! Buka link ini di HP Anda.', 'success');
+        }
+
+        function showCustomConfirm(title, message, onConfirm) {
+            document.getElementById('confirm-modal-title').textContent = title;
+            document.getElementById('confirm-modal-text').textContent = message;
+            const okBtn = document.getElementById('confirm-modal-ok-btn');
+            okBtn.onclick = () => {
+                closeConfirmModal();
+                onConfirm();
+            };
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+        }
+
+        // =========================================================================
+        // 3B. FUNGSI UTILITAS FORMAT, TOAST, NAVIGASI TAB & RENDER TAMPILAN
+        // =========================================================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const styles = {
+                success: 'bg-emerald-950/95 border-emerald-500/60 text-emerald-200',
+                error: 'bg-rose-950/95 border-rose-500/60 text-rose-200',
+                info: 'bg-slate-900/95 border-amber-500/50 text-amber-200'
+            };
+            const icons = {
+                success: 'ph-fill ph-check-circle text-emerald-400',
+                error: 'ph-fill ph-warning-circle text-rose-400',
+                info: 'ph-fill ph-info text-amber-400'
+            };
+            toast.className = `pointer-events-auto flex items-start gap-2.5 px-3.5 py-2.5 rounded-2xl border shadow-xl backdrop-blur-md text-xs font-semibold transition-all duration-300 ${styles[type] || styles.info}`;
+            toast.innerHTML = `<i class="${icons[type] || icons.info} text-base shrink-0 mt-0.5"></i><span class="leading-snug">${escapeHTML(message)}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-6px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3400);
+        }
+
+        function escapeHTML(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatNumber(num) {
+            return Number(num || 0).toLocaleString('id-ID');
+        }
+
+        function formatSheetCellNumber(num) {
+            const n = Number(num || 0);
+            return n === 0 ? 'NIHIL' : formatNumber(n);
+        }
+
+        function getTodayISO() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const d = String(now.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function formatDateToIndonesian(isoOrText) {
+            if (!isoOrText) return '';
+            const str = String(isoOrText).trim();
+            const m = str.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            if (m) {
+                const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+                const idx = Math.max(0, Math.min(11, parseInt(m[2], 10) - 1));
+                return `${m[3]} ${months[idx]} ${m[1]}`;
+            }
+            return str;
+        }
+
+        function switchTab(tabName) {
+            const views = {
+                dashboard: 'view-dashboard',
+                units: 'view-units',
+                update: 'view-update',
+                rekap: 'view-rekap'
+            };
+            Object.entries(views).forEach(([key, viewId]) => {
+                const el = document.getElementById(viewId);
+                if (el) el.classList.toggle('hidden', key !== tabName);
+
+                const navBtn = document.getElementById(`nav-${key}`);
+                if (navBtn) {
+                    const pill = navBtn.querySelector('.nav-pill');
+                    if (key === tabName) {
+                        navBtn.classList.remove('text-slate-400');
+                        navBtn.classList.add('text-amber-400');
+                        if (pill) pill.classList.add('bg-amber-500/15');
+                    } else {
+                        navBtn.classList.add('text-slate-400');
+                        navBtn.classList.remove('text-amber-400');
+                        if (pill) pill.classList.remove('bg-amber-500/15');
+                    }
+                }
+            });
+
+            if (tabName === 'update') {
+                const selectEl = document.getElementById('form-unit-select');
+                populateUpdateSelect(selectEl ? selectEl.value : '');
+            } else if (tabName === 'rekap') {
+                updateRekapGateUI();
+            } else if (tabName === 'units') {
+                renderUnitsList();
+            } else if (tabName === 'dashboard') {
+                renderDashboard();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function setRegionFilter(region) {
+            currentRegionFilter = region;
+            document.querySelectorAll('.region-filter-btn').forEach(btn => {
+                const isActive = btn.id === `filter-btn-${region}`;
+                btn.className = isActive
+                    ? 'region-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 shrink-0 transition'
+                    : 'region-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 shrink-0 transition';
+            });
+            renderUnitsList();
+        }
+
+        function populateUpdateSelect(selectedId = '') {
+            const selectEl = document.getElementById('form-unit-select');
+            if (!selectEl) return;
+            const regions = ['JABODETABEK + BANDUNG', 'JATENG + JATIM', 'LUAR JAWA'];
+            let html = '';
+            regions.forEach(reg => {
+                const items = unitsData.filter(u => u.region === reg);
+                if (items.length > 0) {
+                    html += `<optgroup label="${escapeHTML(reg)}">`;
+                    items.forEach(u => {
+                        html += `<option value="${escapeHTML(u.id)}">${escapeHTML(u.name)}</option>`;
+                    });
+                    html += `</optgroup>`;
+                }
+            });
+            selectEl.innerHTML = html;
+            const targetId = (selectedId && unitsData.some(u => u.id === selectedId))
+                ? selectedId
+                : (unitsData[0] ? unitsData[0].id : '');
+            if (targetId) {
+                selectEl.value = targetId;
+                loadUnitIntoForm(targetId);
+            }
+        }
+
+        function renderDashboard() {
+            const totalIpp = unitsData.reduce((s, u) => s + Number(u.ipp || 0), 0);
+            const totalPhh = unitsData.reduce((s, u) => s + Number(u.phh || 0), 0);
+            const totalTruk = unitsData.reduce((s, u) => s + Number(u.truk || 0), 0);
+            const updatedUnits = unitsData.filter(u => u.date && u.date.trim() !== '');
+            const pendingUnits = unitsData.filter(u => !u.date || u.date.trim() === '');
+
+            const kpiIpp = document.getElementById('kpi-ipp');
+            const kpiPhh = document.getElementById('kpi-phh');
+            const kpiTruk = document.getElementById('kpi-truk');
+            const kpiTotalUnits = document.getElementById('kpi-total-units');
+            const kpiUpdatedCount = document.getElementById('kpi-updated-count');
+
+            if (kpiIpp) kpiIpp.textContent = formatNumber(totalIpp);
+            if (kpiPhh) kpiPhh.textContent = formatNumber(totalPhh);
+            if (kpiTruk) kpiTruk.textContent = formatNumber(totalTruk);
+            if (kpiTotalUnits) kpiTotalUnits.textContent = `${unitsData.length} Satuan`;
+            if (kpiUpdatedCount) kpiUpdatedCount.textContent = `${updatedUnits.length} / ${unitsData.length} Update Tgl`;
+
+            const regions = ['JABODETABEK + BANDUNG', 'JATENG + JATIM', 'LUAR JAWA'];
+            const regContainer = document.getElementById('region-summary-cards');
+            if (regContainer) {
+                regContainer.innerHTML = regions.map(reg => {
+                    const items = unitsData.filter(u => u.region === reg);
+                    const rIpp = items.reduce((s, u) => s + Number(u.ipp || 0), 0);
+                    const rPhh = items.reduce((s, u) => s + Number(u.phh || 0), 0);
+                    const rTruk = items.reduce((s, u) => s + Number(u.truk || 0), 0);
+                    const pct = totalIpp > 0 ? Math.min(100, Math.round((rIpp / totalIpp) * 100)) : 0;
+                    return `
+                        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-extrabold text-white">${reg}</span>
+                                <span class="text-[10px] font-semibold text-slate-400">${items.length} Satuan</span>
+                            </div>
+                            <div class="flex items-center justify-between text-xs font-mono">
+                                <span class="text-amber-400 font-bold">IPP: ${formatNumber(rIpp)}</span>
+                                <span class="text-emerald-400 font-bold">PHH: ${formatNumber(rPhh)}</span>
+                                <span class="text-sky-400 font-bold">TRUK: ${formatNumber(rTruk)}</span>
+                            </div>
+                            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-amber-500 to-emerald-400 rounded-full" style="width: ${pct}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const notesBadge = document.getElementById('notes-count-badge');
+            const notesContainer = document.getElementById('notes-list-container');
+            if (notesBadge) notesBadge.textContent = `${updatedUnits.length} Satuan`;
+            if (notesContainer) {
+                if (updatedUnits.length === 0) {
+                    notesContainer.innerHTML = `<div class="text-xs text-slate-500 text-center py-4">Belum ada satuan yang memperbarui laporan tanggal.</div>`;
+                } else {
+                    notesContainer.innerHTML = updatedUnits.map(u => `
+                        <div onclick="jumpToUpdateUnit('${escapeHTML(u.id)}')" class="cursor-pointer bg-slate-900/90 hover:bg-slate-800/90 border border-slate-800 rounded-2xl p-3 space-y-1.5 transition">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-extrabold text-amber-400">${escapeHTML(u.name)}</span>
+                                <span class="text-[10px] font-mono font-bold text-emerald-300 bg-emerald-950/80 border border-emerald-700/50 px-2 py-0.5 rounded-full">${escapeHTML(u.date)}</span>
+                            </div>
+                            <div class="flex items-center justify-between text-[11px] font-mono text-slate-300">
+                                <span>IPP: <strong class="text-white">${formatSheetCellNumber(u.ipp)}</strong> | PHH: <strong class="text-white">${formatSheetCellNumber(u.phh)}</strong> | TRUK: <strong class="text-white">${formatSheetCellNumber(u.truk)}</strong></span>
+                                <span class="text-[9px] text-slate-500">${escapeHTML(u.region)}</span>
+                            </div>
+                            ${u.notes ? `<div class="text-[11px] text-slate-400 pt-0.5">${escapeHTML(u.notes)}</div>` : ''}
+                        </div>
+                    `).join('');
+                }
+            }
+
+            const pendingBadge = document.getElementById('pending-count-badge');
+            const pendingContainer = document.getElementById('pending-units-chips');
+            if (pendingBadge) pendingBadge.textContent = `${pendingUnits.length} Satuan`;
+            if (pendingContainer) {
+                if (pendingUnits.length === 0) {
+                    pendingContainer.innerHTML = `<span class="text-xs text-emerald-400 font-semibold">Seluruh satuan sudah memperbarui laporan hari ini!</span>`;
+                } else {
+                    pendingContainer.innerHTML = pendingUnits.map(u => `
+                        <button type="button" onclick="jumpToUpdateUnit('${escapeHTML(u.id)}')" class="px-2.5 py-1 rounded-xl bg-slate-900 hover:bg-amber-500/20 border border-slate-800 hover:border-amber-500/50 text-[11px] font-bold text-slate-300 hover:text-amber-300 transition">
+                            ${escapeHTML(u.name)}
+                        </button>
+                    `).join('');
+                }
+            }
+
+            const allFilterBtn = document.getElementById('filter-btn-ALL');
+            if (allFilterBtn) allFilterBtn.textContent = `Semua (${unitsData.length})`;
+        }
+
+        function renderUnitsList() {
+            const container = document.getElementById('units-list-container');
+            if (!container) return;
+            const query = (document.getElementById('search-unit-input')?.value || '').trim().toUpperCase();
+
+            const filtered = unitsData.filter(u => {
+                const matchRegion = currentRegionFilter === 'ALL' || u.region === currentRegionFilter;
+                const matchQuery = !query ||
+                    u.name.toUpperCase().includes(query) ||
+                    u.region.toUpperCase().includes(query) ||
+                    (u.notes || '').toUpperCase().includes(query);
+                return matchRegion && matchQuery;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="bg-slate-950 border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">Tidak ada satuan yang cocok dengan pencarian Anda.</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(u => {
+                const hasDate = u.date && u.date.trim() !== '';
+                return `
+                    <div class="bg-slate-950/90 border ${hasDate ? 'border-emerald-800/40' : 'border-slate-800'} rounded-2xl p-3.5 space-y-2.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[10px] font-mono font-bold text-slate-500">#${u.no}</span>
+                                    <h4 class="text-sm font-extrabold text-white">${escapeHTML(u.name)}</h4>
+                                </div>
+                                <span class="text-[10px] font-semibold text-slate-400">${escapeHTML(u.region)}</span>
+                            </div>
+                            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full ${hasDate ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' : 'bg-slate-900 text-slate-500 border border-slate-800'}">
+                                ${hasDate ? escapeHTML(u.date) : 'Belum Update'}
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2 text-center bg-slate-900/90 border border-slate-800/80 rounded-xl p-2">
+                            <div>
+                                <div class="text-[9px] font-bold text-slate-400">IPP SET</div>
+                                <div class="font-mono text-xs font-extrabold ${u.ipp > 0 ? 'text-amber-400' : 'text-slate-500'}">${formatSheetCellNumber(u.ipp)}</div>
+                            </div>
+                            <div>
+                                <div class="text-[9px] font-bold text-slate-400">PHH SET</div>
+                                <div class="font-mono text-xs font-extrabold ${u.phh > 0 ? 'text-emerald-400' : 'text-slate-500'}">${formatSheetCellNumber(u.phh)}</div>
+                            </div>
+                            <div>
+                                <div class="text-[9px] font-bold text-slate-400">TRUK</div>
+                                <div class="font-mono text-xs font-extrabold ${u.truk > 0 ? 'text-sky-400' : 'text-slate-500'}">${formatSheetCellNumber(u.truk)}</div>
+                            </div>
+                        </div>
+
+                        ${u.notes ? `<div class="text-[11px] text-slate-300 bg-slate-900/50 border border-slate-800/60 rounded-xl px-2.5 py-1.5">${escapeHTML(u.notes)}</div>` : ''}
+
+                        <div class="grid grid-cols-2 gap-2 pt-0.5">
+                            <button type="button" onclick="jumpToUpdateUnit('${escapeHTML(u.id)}')" class="py-2 px-3 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-bold text-[11px] rounded-xl flex items-center justify-center gap-1.5 transition">
+                                <i class="ph-bold ph-pencil-simple"></i> Update Laporan
+                            </button>
+                            <button type="button" onclick="sendSingleUnitWhatsApp('${escapeHTML(u.id)}')" class="py-2 px-3 bg-green-600/20 hover:bg-green-600/30 border border-green-500/40 text-green-300 font-bold text-[11px] rounded-xl flex items-center justify-center gap-1.5 transition">
+                                <i class="ph-bold ph-whatsapp-logo"></i> Kirim WA
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // 4. PWA INSTALL PROMPT HANDLER
+        // =========================================================================
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            const btn = document.getElementById('pwa-install-btn');
+            if (btn) btn.classList.remove('hidden');
+        });
+
+        async function triggerPWAInstall() {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                const { outcome } = await deferredInstallPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    showToast('Aplikasi Kesiapan IPP dipasang ke layar utama!', 'success');
+                }
+                deferredInstallPrompt = null;
+                return;
+            }
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+            if (isIOS) {
+                showToast('Ketuk ikon Bagikan (Share) di bawah browser lalu pilih "Tambah ke Layar Utama".', 'info');
+            } else {
+                showToast('Ketuk menu titik tiga (⋮) di pojok kanan atas browser lalu pilih "Instal aplikasi" / "Tambahkan ke layar utama".', 'info');
+            }
+        }
+
+        function loadUnitIntoForm(unitId) {
+            const unit = unitsData.find(u => u.id === unitId);
+            if (!unit) return;
+            const todayIso = getTodayISO();
+            document.getElementById('form-unit-region-badge').textContent = `Wilayah: ${unit.region}`;
+            document.getElementById('form-ipp').value = unit.ipp || 0;
+            document.getElementById('form-phh').value = unit.phh || 0;
+            document.getElementById('form-truk').value = unit.truk || 0;
+            document.getElementById('form-notes').value = unit.notes || '';
+            document.getElementById('form-date').value = todayIso;
+            const displayDateEl = document.getElementById('form-date-display');
+            if (displayDateEl) displayDateEl.value = formatDateToIndonesian(todayIso);
+        }
+
+        function sendSingleUnitWhatsApp(unitId) {
+            const unit = unitsData.find(u => u.id === unitId);
+            if (!unit) return;
+            const tgl = unit.date && unit.date.trim() !== '' ? unit.date : formatDateToIndonesian(getTodayISO());
+            const ippStr = Number(unit.ipp || 0) === 0 ? 'NIHIL' : `${formatNumber(unit.ipp)} Set`;
+            const phhStr = Number(unit.phh || 0) === 0 ? 'NIHIL' : `${formatNumber(unit.phh)} Set`;
+            const trukStr = Number(unit.truk || 0) === 0 ? 'NIHIL' : `${formatNumber(unit.truk)} Unit`;
+            const ketStr = unit.notes && unit.notes.trim() !== '' ? unit.notes.trim() : '-';
+
+            const message =
+`*LAPORAN KESIAPAN IPP SET, PHH SET & TRUK ANGKUT*
+Satuan: *${unit.name}*
+Wilayah: ${unit.region}
+Tanggal Update: *${tgl}*
+
+• IPP Set Hitam: *${ippStr}*
+• PHH Set: *${phhStr}*
+• Truk Angkut: *${trukStr}*
+• Keterangan / Disposisi: ${ketStr}`;
+
+            window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank');
+        }
+
+        function sendSingleUnitWhatsAppFromForm() {
+            const unitId = document.getElementById('form-unit-select').value;
+            const unit = unitsData.find(u => u.id === unitId);
+            if (!unit) return;
+
+            const todayFormatted = formatDateToIndonesian(getTodayISO());
+            const ippVal = Math.max(0, parseInt(document.getElementById('form-ipp').value || '0', 10));
+            const phhVal = Math.max(0, parseInt(document.getElementById('form-phh').value || '0', 10));
+            const trukVal = Math.max(0, parseInt(document.getElementById('form-truk').value || '0', 10));
+            const notesVal = document.getElementById('form-notes').value.trim();
+
+            const ippStr = ippVal === 0 ? 'NIHIL' : `${formatNumber(ippVal)} Set`;
+            const phhStr = phhVal === 0 ? 'NIHIL' : `${formatNumber(phhVal)} Set`;
+            const trukStr = trukVal === 0 ? 'NIHIL' : `${formatNumber(trukVal)} Unit`;
+            const ketStr = notesVal !== '' ? notesVal : '-';
+
+            const message =
+`*LAPORAN KESIAPAN IPP SET, PHH SET & TRUK ANGKUT*
+Satuan: *${unit.name}*
+Wilayah: ${unit.region}
+Tanggal Update: *${todayFormatted}*
+
+• IPP Set Hitam: *${ippStr}*
+• PHH Set: *${phhStr}*
+• Truk Angkut: *${trukStr}*
+• Keterangan / Disposisi: ${ketStr}`;
+
+            window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank');
+        }
+
+        function jumpToUpdateUnit(unitId) {
+            switchTab('update');
+            populateUpdateSelect(unitId);
+        }
+
+        async function handleSaveReport(e) {
+            e.preventDefault();
+            const unitId = document.getElementById('form-unit-select').value;
+            const unit = unitsData.find(u => u.id === unitId);
+            if (!unit) return;
+
+            const rawDate = document.getElementById('form-date').value;
+            const formattedDate = formatDateToIndonesian(rawDate);
+            const ippVal = Math.max(0, parseInt(document.getElementById('form-ipp').value || '0', 10));
+            const phhVal = Math.max(0, parseInt(document.getElementById('form-phh').value || '0', 10));
+            const trukVal = Math.max(0, parseInt(document.getElementById('form-truk').value || '0', 10));
+            const notesVal = document.getElementById('form-notes').value.trim();
+
+            unit.date = formattedDate;
+            unit.ipp = ippVal;
+            unit.phh = phhVal;
+            unit.truk = trukVal;
+            unit.notes = notesVal;
+
+            saveLocalState();
+            renderDashboard();
+            renderUnitsList();
+            if (isRekapTabUnlocked) renderRekapTable();
+
+            if (appConfig.webhookUrl && appConfig.webhookUrl.startsWith('https://script.google.com/')) {
+                try {
+                    await fetch(appConfig.webhookUrl, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            satuan: unit.name,
+                            tanggal: formattedDate,
+                            ipp: ippVal === 0 ? 'NIHIL' : ippVal,
+                            phh: phhVal === 0 ? 'NIHIL' : phhVal,
+                            truk: trukVal === 0 ? 'NIHIL' : trukVal,
+                            keterangan: notesVal
+                        })
+                    });
+                    showToast(`Laporan ${unit.name} tersimpan & terkirim ke Google Sheet!`, 'success');
+                } catch (err) {
+                    showToast(`Tersimpan lokal. Gagal kirim ke Webhook: ${err.message}`, 'error');
+                }
+            } else {
+                showToast(`Laporan ${unit.name} berhasil disimpan ke perangkat!`, 'success');
+            }
+        }
+
+        function saveSheetId() {
+            const val = document.getElementById('sheet-id-input').value.trim();
+            if (!val) return;
+            appConfig.sheetId = val;
+            saveLocalState();
+            showToast('ID Google Spreadsheet diperbarui!', 'success');
+        }
+
+        function saveWebhookUrl() {
+            const val = document.getElementById('webhook-url-input').value.trim();
+            appConfig.webhookUrl = val;
+            saveLocalState();
+            if (val) {
+                showToast('URL Web App Apps Script disimpan permanen! Menguji koneksi...', 'success');
+                syncFromGoogleSheet(true);
+            } else {
+                showToast('URL Web App dikosongkan.', 'info');
+            }
+        }
+
+        function parseSheetNumber(val) {
+            if (val === null || val === undefined) return 0;
+            const s = String(val).trim().toUpperCase();
+            if (!s || s === 'NIHIL' || s === '-') return 0;
+            const cleaned = s.replace(/\./g, '').replace(/,/g, '');
+            const num = parseInt(cleaned, 10);
+            return isNaN(num) ? 0 : num;
+        }
+
+        function processIncomingSheetRows(rawRows) {
+            let currentRegion = 'JABODETABEK + BANDUNG';
+            const regionCounters = {
+                'JABODETABEK + BANDUNG': 0,
+                'JATENG + JATIM': 0,
+                'LUAR JAWA': 0
+            };
+            const orderedFromSheet = [];
+
+            rawRows.forEach(cols => {
+                const colA = String(cols[0] || '').trim().toUpperCase();
+                const colB = String(cols[1] || '').trim();
+                const colBUpper = colB.toUpperCase();
+
+                if (colA.includes('JABODETABEK') || colBUpper.includes('JABODETABEK')) {
+                    currentRegion = 'JABODETABEK + BANDUNG';
+                    return;
+                }
+                if (colA.includes('JATENG') || colBUpper.includes('JATENG')) {
+                    currentRegion = 'JATENG + JATIM';
+                    return;
+                }
+                if (colA.includes('LUAR JAWA') || colBUpper.includes('LUAR JAWA')) {
+                    currentRegion = 'LUAR JAWA';
+                    return;
+                }
+
+                if (
+                    !colB ||
+                    /^\d+$/.test(colBUpper) ||
+                    colBUpper === 'SATUAN' ||
+                    colBUpper === 'NO' ||
+                    colBUpper.startsWith('TOTAL') ||
+                    colBUpper.includes('KESIAPAN') ||
+                    colBUpper.includes('TENTARA') ||
+                    colBUpper.includes('KORPS')
+                ) {
+                    return;
+                }
+
+                regionCounters[currentRegion] = (regionCounters[currentRegion] || 0) + 1;
+                const parsedNo = parseInt(colA, 10);
+                const rowNo = !isNaN(parsedNo) && parsedNo > 0 ? parsedNo : regionCounters[currentRegion];
+
+                const dateVal = String(cols[2] || '').trim();
+                const ippVal = parseSheetNumber(cols[3]);
+                const phhVal = parseSheetNumber(cols[4]);
+                const trukVal = parseSheetNumber(cols[5]);
+                const notesVal = String(cols[6] || '').trim();
+
+                const existing = unitsData.find(u => u.name.trim().toUpperCase() === colBUpper);
+                if (existing) {
+                    existing.no = rowNo;
+                    existing.region = currentRegion;
+                    existing.date = dateVal;
+                    existing.ipp = ippVal;
+                    existing.phh = phhVal;
+                    existing.truk = trukVal;
+                    existing.notes = notesVal;
+                    orderedFromSheet.push(existing);
+                } else {
+                    orderedFromSheet.push({
+                        id: 'u_sheet_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                        no: rowNo,
+                        region: currentRegion,
+                        name: colB,
+                        date: dateVal,
+                        ipp: ippVal,
+                        phh: phhVal,
+                        truk: trukVal,
+                        notes: notesVal
+                    });
+                }
+            });
+
+            if (orderedFromSheet.length > 0) {
+                unitsData = orderedFromSheet;
+            }
+            return orderedFromSheet.length;
+        }
+
+        async function syncFromGoogleSheet(manualTrigger = false) {
+            const icon = document.getElementById('header-sync-icon');
+            const dot = document.getElementById('sync-dot');
+            const label = document.getElementById('sync-status-label');
+            if (icon) icon.classList.add('animate-spin');
+
+            let syncedCount = 0;
+
+            if (appConfig.webhookUrl && appConfig.webhookUrl.startsWith('https://script.google.com/')) {
+                try {
+                    const sep = appConfig.webhookUrl.includes('?') ? '&' : '?';
+                    const res = await fetch(`${appConfig.webhookUrl}${sep}t=${Date.now()}`, {
+                        method: 'GET',
+                        redirect: 'follow',
+                        cache: 'no-store'
+                    });
+                    const json = await res.json();
+                    if (json && Array.isArray(json.rows)) {
+                        syncedCount = processIncomingSheetRows(json.rows);
+                    }
+                } catch (err) {}
+            }
+
+            if (syncedCount === 0) {
+                try {
+                    const sheetId = appConfig.sheetId || DEFAULT_SHEET_ID;
+                    const gvizUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json&t=${Date.now()}`;
+                    const response = await fetch(gvizUrl, { cache: 'no-store' });
+                    const text = await response.text();
+                    const jsonMatch = text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*?)\);/);
+                    if (jsonMatch && jsonMatch[1]) {
+                        const data = JSON.parse(jsonMatch[1]);
+                        const rawRows = (data.table.rows || []).map(row =>
+                            (row.c || []).map(cell => (cell ? (cell.f || cell.v || '') : ''))
+                        );
+                        syncedCount = processIncomingSheetRows(rawRows);
+                    }
+                } catch (err) {}
+            }
+
+            if (syncedCount > 0) {
+                saveLocalState();
+                renderDashboard();
+                renderUnitsList();
+                if (isRekapTabUnlocked) renderRekapTable();
+
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400 inline-block';
+                label.textContent = `Tersinkron Live (${unitsData.length} Satuan)`;
+                if (manualTrigger) {
+                    showToast(`Berhasil menarik ${unitsData.length} satuan dari Google Sheet!`, 'success');
+                }
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-amber-400 inline-block';
+                label.textContent = 'Mode Offline Lokal';
+                if (manualTrigger) {
+                    showToast('Tidak dapat membaca Sheet publik. Pastikan doGet terpasang di Apps Script.', 'info');
+                }
+            }
+
+            if (icon) icon.classList.remove('animate-spin');
+        }
+
+        async function pushAllToGoogleSheet() {
+            if (!appConfig.webhookUrl || !appConfig.webhookUrl.startsWith('https://script.google.com/')) {
+                showToast('Masukkan URL Web App Apps Script terlebih dahulu!', 'error');
+                return;
+            }
+            showCustomConfirm(
+                'Sinkronisasi Massal ke Sheet',
+                `Kirim seluruh data ${unitsData.length} satuan ke Google Spreadsheet sekarang?`,
+                async () => {
+                    showToast('Mengirim data ke Google Sheet...', 'info');
+                    let sent = 0;
+                    for (const u of unitsData) {
+                        try {
+                            await fetch(appConfig.webhookUrl, {
+                                method: 'POST',
+                                mode: 'no-cors',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                    satuan: u.name,
+                                    tanggal: u.date || '',
+                                    ipp: u.ipp === 0 ? 'NIHIL' : u.ipp,
+                                    phh: u.phh === 0 ? 'NIHIL' : u.phh,
+                                    truk: u.truk === 0 ? 'NIHIL' : u.truk,
+                                    keterangan: u.notes || ''
+                                })
+                            });
+                            sent++;
+                        } catch (e) {}
+                    }
+                    showToast(`Selesai mengirim ${sent} data satuan ke Google Sheet!`, 'success');
+                }
+            );
+        }
+
+        // =========================================================================
+        // 10. TABEL REKAPITULASI, EKSPOR EXCEL (.XLSX) & CETAK PDF
+        // =========================================================================
+        function renderRekapTable() {
+            const tbody = document.getElementById('rekap-table-body');
+            if (!tbody) return;
+            const regions = ['JABODETABEK + BANDUNG', 'JATENG + JATIM', 'LUAR JAWA'];
+            let html = '';
+
+            regions.forEach(reg => {
+                const items = unitsData.filter(u => u.region === reg);
+                const rIpp = items.reduce((s, u) => s + Number(u.ipp || 0), 0);
+                const rPhh = items.reduce((s, u) => s + Number(u.phh || 0), 0);
+                const rTruk = items.reduce((s, u) => s + Number(u.truk || 0), 0);
+
+                html += `
+                    <tr class="bg-rose-950/60 border-y border-rose-800/50">
+                        <td colspan="7" class="py-2 px-3 font-extrabold text-[11px] text-rose-300 tracking-wider">${reg}</td>
+                    </tr>
+                `;
+
+                items.forEach(u => {
+                    html += `
+                        <tr class="border-b border-slate-800/70 hover:bg-slate-900/70">
+                            <td class="py-2 px-2.5 font-mono text-slate-400">${u.no}</td>
+                            <td class="py-2 px-2.5 font-bold text-white whitespace-nowrap">${escapeHTML(u.name)}</td>
+                            <td class="py-2 px-2.5 font-mono text-[11px] text-slate-300 whitespace-nowrap">${escapeHTML(u.date || '-')}</td>
+                            <td class="py-2 px-2.5 font-mono text-right ${u.ipp > 0 ? 'text-amber-400 font-bold' : 'text-slate-500'}">${formatSheetCellNumber(u.ipp)}</td>
+                            <td class="py-2 px-2.5 font-mono text-right ${u.phh > 0 ? 'text-emerald-400 font-bold' : 'text-slate-500'}">${formatSheetCellNumber(u.phh)}</td>
+                            <td class="py-2 px-2.5 font-mono text-right ${u.truk > 0 ? 'text-sky-400 font-bold' : 'text-slate-500'}">${formatSheetCellNumber(u.truk)}</td>
+                            <td class="py-2 px-3 text-slate-300 text-[11px]">${escapeHTML(u.notes || '')}</td>
+                        </tr>
+                    `;
+                });
+
+                html += `
+                    <tr class="bg-amber-500/15 border-b-2 border-amber-500/40 font-extrabold text-amber-300">
+                        <td colspan="3" class="py-2 px-3 text-[11px]">TOTAL ${reg}</td>
+                        <td class="py-2 px-2.5 font-mono text-right">${formatNumber(rIpp)}</td>
+                        <td class="py-2 px-2.5 font-mono text-right">${formatNumber(rPhh)}</td>
+                        <td class="py-2 px-2.5 font-mono text-right">${formatNumber(rTruk)}</td>
+                        <td></td>
+                    </tr>
+                `;
+            });
+
+            const grandIpp = unitsData.reduce((s, u) => s + Number(u.ipp || 0), 0);
+            const grandPhh = unitsData.reduce((s, u) => s + Number(u.phh || 0), 0);
+            const grandTruk = unitsData.reduce((s, u) => s + Number(u.truk || 0), 0);
+
+            html += `
+                <tr class="bg-emerald-950 text-emerald-300 font-extrabold border-t-2 border-emerald-500">
+                    <td colspan="3" class="py-3 px-3 text-xs">GRAND TOTAL KORPASGAT</td>
+                    <td class="py-3 px-2.5 font-mono text-right text-sm">${formatNumber(grandIpp)}</td>
+                    <td class="py-3 px-2.5 font-mono text-right text-sm">${formatNumber(grandPhh)}</td>
+                    <td class="py-3 px-2.5 font-mono text-right text-sm">${formatNumber(grandTruk)}</td>
+                    <td></td>
+                </tr>
+            `;
+
+            tbody.innerHTML = html;
+        }
+
+        function sendWhatsAppReport() {
+            const todayText = formatDateToIndonesian(getTodayISO()).toUpperCase();
+            const totalIpp = unitsData.reduce((s, u) => s + Number(u.ipp || 0), 0);
+            const totalPhh = unitsData.reduce((s, u) => s + Number(u.phh || 0), 0);
+            const totalTruk = unitsData.reduce((s, u) => s + Number(u.truk || 0), 0);
+            const updatedUnits = unitsData.filter(u => u.date && u.date.trim() !== '');
+
+            const regions = ['JABODETABEK + BANDUNG', 'JATENG + JATIM', 'LUAR JAWA'];
+            let regionSummaryLines = '';
+            let detailPerSatuanLines = '';
+
+            regions.forEach(reg => {
+                const items = unitsData.filter(u => u.region === reg);
+                const rIpp = items.reduce((s, u) => s + Number(u.ipp || 0), 0);
+                const rPhh = items.reduce((s, u) => s + Number(u.phh || 0), 0);
+                const rTruk = items.reduce((s, u) => s + Number(u.truk || 0), 0);
+                regionSummaryLines += `• *${reg}*\n  IPP: ${formatNumber(rIpp)} | PHH: ${formatNumber(rPhh)} | Truk: ${formatNumber(rTruk)}\n`;
+
+                detailPerSatuanLines += `\n*[${reg}]*\n`;
+                items.forEach(u => {
+                    const ippText = Number(u.ipp || 0) === 0 ? 'NIHIL' : formatNumber(u.ipp);
+                    const phhText = Number(u.phh || 0) === 0 ? 'NIHIL' : formatNumber(u.phh);
+                    const trukText = Number(u.truk || 0) === 0 ? 'NIHIL' : formatNumber(u.truk);
+                    const tglText = u.date && u.date.trim() !== '' ? ` [${u.date}]` : '';
+                    const ketText = u.notes && u.notes.trim() !== '' ? ` — Ket: ${u.notes}` : '';
+                    detailPerSatuanLines += `${u.no}. *${u.name}*${tglText}: IPP ${ippText} | PHH ${phhText} | Truk ${trukText}${ketText}\n`;
+                });
+            });
+
+            const message =
+`*LAPORAN KESIAPAN IPP SET, PHH SET & TRUK ANGKUT*
+*KORPS PASUKAN GERAK CEPAT*
+Tanggal: ${todayText}
+
+*REKAPITULASI TOTAL (${unitsData.length} Satuan):*
+• IPP Set Hitam: *${formatNumber(totalIpp)} Set*
+• PHH Set: *${formatNumber(totalPhh)} Set*
+• Truk Angkut: *${formatNumber(totalTruk)} Unit*
+• Status Update: *${updatedUnits.length} / ${unitsData.length} Satuan*
+
+*REKAP PER WILAYAH:*
+${regionSummaryLines}
+*RINCIAN PER NAMA SATUAN:*${detailPerSatuanLines}`;
+
+            const waUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
+            window.open(waUrl, '_blank');
+        }
+
+        function exportToExcel() {
+            if (!isRekapTabUnlocked) return;
+            if (typeof XLSX === 'undefined') {
+                showToast('Library Excel sedang dimuat, coba sesaat lagi.', 'error');
+                return;
+            }
+            const rows = [
+                ['TENTARA NASIONAL INDONESIA ANGKATAN UDARA'],
+                ['KORPS PASUKAN GERAK CEPAT'],
+                ['KESIAPAN IPP SET, PHH SET DAN TRUK ANGKUT PERSONEL'],
+                [],
+                ['NO', 'SATUAN', 'TANGGAL UPDATE', 'IPP SET HITAM', 'PHH SET', 'TRUK ANGKUT PERSONEL (SIAP GERAK)', 'KETERANGAN']
+            ];
+
+            const regions = ['JABODETABEK + BANDUNG', 'JATENG + JATIM', 'LUAR JAWA'];
+            regions.forEach(reg => {
+                rows.push([reg]);
+                const items = unitsData.filter(u => u.region === reg);
+                items.forEach(u => {
+                    rows.push([
+                        u.no,
+                        u.name,
+                        u.date || '',
+                        u.ipp === 0 ? 'NIHIL' : u.ipp,
+                        u.phh === 0 ? 'NIHIL' : u.phh,
+                        u.truk === 0 ? 'NIHIL' : u.truk,
+                        u.notes || ''
+                    ]);
+                });
+                const rIpp = items.reduce((s, u) => s + Number(u.ipp || 0), 0);
+                const rPhh = items.reduce((s, u) => s + Number(u.phh || 0), 0);
+                const rTruk = items.reduce((s, u) => s + Number(u.truk || 0), 0);
+                rows.push(['', `TOTAL ${reg}`, '', rIpp, rPhh, rTruk, '']);
+            });
+
+            const ws = XLSX.utils.aoa_to_sheet(rows);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'KUAT RIEL');
+            XLSX.writeFile(wb, `Kesiapan_IPP_PHH_Korpasgat_${getTodayISO()}.xlsx`);
+            showToast('File Excel (.xlsx) berhasil diunduh!', 'success');
+        }
+
+        function printReportPDF() {
+            if (!isRekapTabUnlocked) return;
+            const printBody = document.getElementById('print-table-body');
+            const regions = ['JABODETABEK + BANDUNG', 'JATENG + JATIM', 'LUAR JAWA'];
+            const todayText = formatDateToIndonesian(getTodayISO()).toUpperCase();
+            const subEl = document.getElementById('print-subtitle');
+            if (subEl) subEl.textContent = todayText;
+
+            let html = '';
+
+            regions.forEach(reg => {
+                const items = unitsData.filter(u => u.region === reg);
+                const rIpp = items.reduce((s, u) => s + Number(u.ipp || 0), 0);
+                const rPhh = items.reduce((s, u) => s + Number(u.phh || 0), 0);
+                const rTruk = items.reduce((s, u) => s + Number(u.truk || 0), 0);
+
+                html += `<tr><td colspan="7" class="border border-black p-1 font-bold bg-red-100" style="background:#fee2e2;">${reg}</td></tr>`;
+                items.forEach(u => {
+                    html += `
+                        <tr>
+                            <td class="border border-black p-1 text-center" style="text-align:center;">${u.no}</td>
+                            <td class="border border-black p-1 font-bold" style="font-weight:bold;">${escapeHTML(u.name)}</td>
+                            <td class="border border-black p-1 text-center" style="text-align:center;">${escapeHTML(u.date || '')}</td>
+                            <td class="border border-black p-1 text-right" style="text-align:right;">${formatSheetCellNumber(u.ipp)}</td>
+                            <td class="border border-black p-1 text-right" style="text-align:right;">${formatSheetCellNumber(u.phh)}</td>
+                            <td class="border border-black p-1 text-right" style="text-align:right;">${formatSheetCellNumber(u.truk)}</td>
+                            <td class="border border-black p-1">${escapeHTML(u.notes || '')}</td>
+                        </tr>
+                    `;
+                });
+                html += `
+                    <tr class="bg-yellow-200 font-bold" style="background:#fef08a;font-weight:bold;">
+                        <td colspan="3" class="border border-black p-1">TOTAL ${reg}</td>
+                        <td class="border border-black p-1 text-right" style="text-align:right;">${formatNumber(rIpp)}</td>
+                        <td class="border border-black p-1 text-right" style="text-align:right;">${formatNumber(rPhh)}</td>
+                        <td class="border border-black p-1 text-right" style="text-align:right;">${formatNumber(rTruk)}</td>
+                        <td class="border border-black p-1"></td>
+                    </tr>
+                `;
+            });
+
+            const grandIpp = unitsData.reduce((s, u) => s + Number(u.ipp || 0), 0);
+            const grandPhh = unitsData.reduce((s, u) => s + Number(u.phh || 0), 0);
+            const grandTruk = unitsData.reduce((s, u) => s + Number(u.truk || 0), 0);
+            html += `
+                <tr class="font-bold" style="background:#d1fae5;font-weight:bold;">
+                    <td colspan="3" class="border border-black p-1">GRAND TOTAL KORPASGAT</td>
+                    <td class="border border-black p-1 text-right" style="text-align:right;">${formatNumber(grandIpp)}</td>
+                    <td class="border border-black p-1 text-right" style="text-align:right;">${formatNumber(grandPhh)}</td>
+                    <td class="border border-black p-1 text-right" style="text-align:right;">${formatNumber(grandTruk)}</td>
+                    <td class="border border-black p-1"></td>
+                </tr>
+            `;
+
+            if (printBody) printBody.innerHTML = html;
+
+            // Buka jendela cetak mandiri agar tetap berfungsi di HP & iframe pratinjau
+            const printWin = window.open('', '_blank', 'width=900,height=700');
+            if (printWin) {
+                printWin.document.open();
+                printWin.document.write(`<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Laporan Kesiapan IPP & PHH Set - ${todayText}</title>
+<style>
+  body { font-family: Arial, sans-serif; color: #000; margin: 16px; }
+  .kop { border-bottom: 2px solid #000; padding-bottom: 6px; margin-bottom: 12px; font-weight: bold; font-size: 12px; }
+  .judul { text-align: center; margin-bottom: 12px; }
+  .judul h2 { margin: 0; font-size: 14px; }
+  .judul p { margin: 4px 0 0; font-size: 11px; font-weight: bold; }
+  table { width: 100%; border-collapse: collapse; font-size: 10px; }
+  th, td { border: 1px solid #000; padding: 4px 6px; }
+  th { background: #e5e7eb; }
+  @media print { @page { size: A4 landscape; margin: 10mm; } }
+</style>
+</head>
+<body>
+  <div class="kop">
+    <div>TENTARA NASIONAL INDONESIA ANGKATAN UDARA</div>
+    <div>KORPS PASUKAN GERAK CEPAT</div>
+  </div>
+  <div class="judul">
+    <h2>KESIAPAN IPP SET, PHH SET DAN TRUK ANGKUT PERSONEL</h2>
+    <p>${todayText}</p>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>NO</th>
+        <th style="text-align:left;">SATUAN</th>
+        <th>TANGGAL UPDATE</th>
+        <th style="text-align:right;">IPP SET HITAM</th>
+        <th style="text-align:right;">PHH SET</th>
+        <th style="text-align:right;">TRUK ANGKUT</th>
+        <th style="text-align:left;">KETERANGAN</th>
+      </tr>
+    </thead>
+    <tbody>${html}</tbody>
+  </table>
+  <script>
+    window.onload = function() {
+      setTimeout(function() { window.print(); }, 300);
+    };
+  <\/script>
+</body>
+</html>`);
+                printWin.document.close();
+            } else {
+                showToast('Menyiapkan tampilan cetak PDF...', 'info');
+                setTimeout(() => window.print(), 200);
+            }
+        }
+
+        // =========================================================================
+        // 11. MODAL TAMBAH SATUAN & PANDUAN APPS SCRIPT
+        // =========================================================================
+        function openAddUnitModal() {
+            document.getElementById('unit-modal').classList.remove('hidden');
+        }
+
+        function closeAddUnitModal() {
+            document.getElementById('unit-modal').classList.add('hidden');
+        }
+
+        function handleAddNewUnit(e) {
+            e.preventDefault();
+            const region = document.getElementById('new-unit-region').value;
+            const name = document.getElementById('new-unit-name').value.trim().toUpperCase();
+            if (!name) return;
+
+            const sameRegCount = unitsData.filter(u => u.region === region).length;
+            const newUnit = {
+                id: 'u_' + Date.now(),
+                no: sameRegCount + 1,
+                region,
+                name,
+                date: formatDateToIndonesian(getTodayISO()),
+                ipp: 0,
+                phh: 0,
+                truk: 0,
+                notes: ''
+            };
+            unitsData.push(newUnit);
+            saveLocalState();
+            closeAddUnitModal();
+            document.getElementById('new-unit-name').value = '';
+            populateUpdateSelect(newUnit.id);
+            renderDashboard();
+            renderUnitsList();
+            if (isRekapTabUnlocked) renderRekapTable();
+            showToast(`Satuan ${name} berhasil ditambahkan!`, 'success');
+        }
+
+        function openScriptGuideModal() {
+            document.getElementById('script-modal').classList.remove('hidden');
+        }
+
+        function closeScriptGuideModal() {
+            document.getElementById('script-modal').classList.add('hidden');
+        }
+
+        function copyAppsScriptCode() {
+            const code = document.getElementById('apps-script-code').textContent;
+            const temp = document.createElement('textarea');
+            temp.value = code;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('Kode Apps Script berhasil disalin!', 'success');
+        }
+
+        // =========================================================================
+        // 12. INISIALISASI APLIKASI
+        // =========================================================================
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadLocalState();
+            await syncOnlinePinFromServer();
+            unitsData = unitsData.filter(u => !/^\d+$/.test(String(u.name || '').trim()));
+            const todayBadgeEl = document.getElementById('today-badge');
+            if (todayBadgeEl) {
+                todayBadgeEl.textContent = formatDateToIndonesian(getTodayISO()).toUpperCase();
+            }
+
+            try {
+                isRekapTabUnlocked = (sessionStorage.getItem(SESSION_AUTH_KEY) === '1');
+            } catch (e) {}
+
+            updateRekapGateUI();
+            renderDashboard();
+            renderUnitsList();
+            renderRekapTable();
+            syncFromGoogleSheet(false);
+        });
+    </script>
+</body>
+</html>
